@@ -1,25 +1,29 @@
-# Notch for Android
+# Notch 1.3.0
 
-[Download the latest APK](https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk) · [Release history](https://github.com/w-rakeeb/notch-android/releases)
+[Download Notch for Android](https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk) · [Release history](https://github.com/w-rakeeb/notch-android/releases)
 
-## 1.0.0
+Install the signed APK over your existing app on Android 8 or later.
 
-- Capture a task, note or idea from the home screen, launcher shortcut or Android share menu.
-- Organize by project, pin important entries and search your notes.
-- Browse upcoming reminders. Complete or snooze them directly from notifications.
-- Invite a partner to a single encrypted project using a private code.
-- Choose a theme, font and accent. Export and restore local JSON backups.
+### What's new
 
-Requires Android 8 or later. Install updates over your existing app to preserve local data.
+- **Solid is now the default.** Enjoy bolder type, compact rows and a smaller daily summary. Choose **Settings → Interface → Classic** for the original illustration and layout.
+- **Recognize entries by color.** Inbox and calendar use blue, ideas and pins use gold, notes use violet, reminders use orange and completed entries use green. Task circles follow your project color. Both interfaces support light and dark mode.
+- **Projects open in their own folders.** Add and search entries inside the folder. Use Back to return to Projects. Quick-entry drafts stay separate as you switch folders during a session.
 
-### Sharing and privacy
+### Getting started
 
-Open **Projects**, create a project, then choose **⋯ → Share with a partner**. The other person uses **Projects → Join a shared project**. Everyone with a code can read and edit the entire shared project. Keep the code private.
+Tap the grid icon on Home for Cards, Compact or By project. In By project, tap a heading to collapse it or hold it to open its folder. Tap the symbol beside quick capture to change entry type.
 
-Project sync runs on open and after edits, with optional two-minute checks while the app is in use. Open Notch to fetch new shared reminders. The latest edit to an entry wins. A shared project has a 192 KiB encrypted size limit.
+Choose your theme, accent, app icon and typeface in Settings. Project colors stay independent of the accent.
 
-The shared service is a small personal deployment with limited capacity. The Vercel service stores encrypted projects in a private GitHub repository. Older encrypted revisions remain in Git history. Disconnecting retains a local copy. It does not revoke an invitation or remove remote data.
+### Sharing and reminders
 
-Local backups include readable notes and exclude invitation codes. Store them privately. Enable notifications and precise alarms for timely reminders.
+Use the share icon in Projects to send selected entries or invite someone to edit whole projects. Selected entries create separate shared copies. Details and reminders are optional. Anyone with an invitation can edit the included projects. Keep codes private.
+
+Use the link icon to join. Sync runs on open and after edits. Optional checks run every two minutes while open and about every 15 minutes in the background. Android may delay checks. Allow extra time for shared reminders. Open the project menu and tap Sync now for an immediate check.
+
+### Backups and privacy
+
+Export a file under **Settings → Backup & restore** before changing phones. Backups contain readable notes and exclude invitation codes. Shared projects use encrypted storage in a private GitHub repository through Vercel. Each shared project has a 192 KiB limit. Disconnecting keeps a local copy and does not revoke earlier codes or remove encrypted history.
 
 Created by [w-rakeeb](https://github.com/w-rakeeb).
