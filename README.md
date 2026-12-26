@@ -1,29 +1,64 @@
-# Notch 1.3.0
+[![Notch for Android. Notes with a next step. Two phones show the Classic notebook and Solid task list.](showcase/cover.png)](https://notch-android.vercel.app/)
 
-[Download Notch for Android](https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk) · [Release history](https://github.com/w-rakeeb/notch-android/releases)
+<p align="center">
+  <a href="https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk"><strong>Download Notch 1.4.1</strong></a> &nbsp; · &nbsp;
+  <a href="https://notch-android.vercel.app/">Try the interactive tour</a> &nbsp; · &nbsp;
+  <a href="https://github.com/w-rakeeb/notch-android/releases">Release notes</a>
+</p>
 
-Install the signed APK over your existing app on Android 8 or later.
+<p align="center">Android 8+ &nbsp; · &nbsp; Signed APK under 1 MB &nbsp; · &nbsp; Works offline</p>
 
-### What's new
+## From idea to task
 
-- **Solid is now the default.** Enjoy bolder type, compact rows and a smaller daily summary. Choose **Settings → Interface → Classic** for the original illustration and layout.
-- **Recognize entries by color.** Inbox and calendar use blue, ideas and pins use gold, notes use violet, reminders use orange and completed entries use green. Task circles follow your project color. Both interfaces support light and dark mode.
-- **Projects open in their own folders.** Add and search entries inside the folder. Use Back to return to Projects. Quick-entry drafts stay separate as you switch folders during a session.
+Capture a thought in the Inbox. Open a project to write directly into it. Switch between **Cards**, **Compact** and **By project** with the grid button. In the grouped view, tap a heading to fold it away or hold it to open the folder.
 
-### Getting started
+![A 25-minute Pomo timer and the Dates view with personal countdowns.](showcase/timers.png)
 
-Tap the grid icon on Home for Cards, Compact or By project. In By project, tap a heading to collapse it or hold it to open its folder. Tap the symbol beside quick capture to change entry type.
+- **Focus** · Hold a task and choose **Focus on this**. Set your work and break lengths, or use the stopwatch to record laps. Review your sessions and weekly totals in History.
+- **Dates** · Track birthdays, anniversaries and one-time events. Pick several reminder days and a local time. You can leave a birth year blank.
+- **Upcoming** · See the next seven days of task reminders and important dates together.
 
-Choose your theme, accent, app icon and typeface in Settings. Project colors stay independent of the accent.
+![Notch Settings and a light task list show two layouts, independent icon color, seven accents and four typefaces.](showcase/looks.png)
 
-### Sharing and reminders
+Open **Settings** to switch between Solid and Classic, follow your system theme or set light or dark mode. Preview the [seven accent colors](https://notch-android.vercel.app/#appearance) on the website.
 
-Use the share icon in Projects to send selected entries or invite someone to edit whole projects. Selected entries create separate shared copies. Details and reminders are optional. Anyone with an invitation can edit the included projects. Keep codes private.
+![Upcoming and the project sharing sheet on Android.](showcase/together.png)
 
-Use the link icon to join. Sync runs on open and after edits. Optional checks run every two minutes while open and about every 15 minutes in the background. Android may delay checks. Allow extra time for shared reminders. Open the project menu and tap Sync now for an immediate check.
+## Share a list
 
-### Backups and privacy
+In **Projects**, tap Share. Send selected entries as separate copies, share whole projects or include everything. Choose whether to include details and reminders. Your partner taps the link icon in Projects and enters the code. Anyone with a code can read and edit its shared project, so send it privately.
 
-Export a file under **Settings → Backup & restore** before changing phones. Backups contain readable notes and exclude invitation codes. Shared projects use encrypted storage in a private GitHub repository through Vercel. Each shared project has a 192 KiB limit. Disconnecting keeps a local copy and does not revoke earlier codes or remove encrypted history.
+Sync runs on open and after edits. Optional checks run about every two minutes while open and roughly every 15 minutes in the background. Android may delay checks. Use **Sync now** in the project menu for time-sensitive changes.
 
-Created by [w-rakeeb](https://github.com/w-rakeeb).
+## Install and look after your data
+
+<details>
+<summary><strong>Install or update</strong></summary>
+
+Open the [signed APK](https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk) on Android 8 or newer. If prompted, allow installation for the app that opened the file. You can turn that permission off again afterwards. Enable notifications and Alarms & reminders for timely alerts.
+
+Use **Settings → Check for updates**. Install over the existing app to keep your data.
+
+</details>
+
+<details>
+<summary><strong>Privacy and backups</strong></summary>
+
+Local use needs no account. Dates and focus history stay out of shared projects. Shared projects are encrypted on the phone and sent through Vercel to a private GitHub repository. Each has a 192 KiB limit. Disconnecting keeps a local copy and leaves existing codes and encrypted history intact.
+
+Before changing phones, export a file in **Settings → Backup & restore**. Protect this readable file. It includes entries, dates and reminders. Save invitation codes separately. Focus history stays on the original phone.
+
+</details>
+
+<details>
+<summary><strong>Verify the 1.4.1 download</strong></summary>
+
+[Notch.apk](https://github.com/w-rakeeb/notch-android/releases/download/v1.4.1/Notch.apk) · SHA-256
+
+```text
+33cfcd82c226e82a0e02b9c521c8155294df42db78583bfb3fd22798f310add1
+```
+
+</details>
+
+[Website](https://notch-android.vercel.app/) · [Help and privacy](https://notch-android.vercel.app/#guide) · [Report an issue](https://github.com/w-rakeeb/notch-android/issues) · Made by [w-rakeeb](https://github.com/w-rakeeb)
