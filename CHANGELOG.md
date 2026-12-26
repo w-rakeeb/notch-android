@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.0)
+
+- **Prism** is the default icon pack. Switch to Everyday, Vivid, Lagoon, Autumn, Ink or Original in **Settings → Icon colors**. Your accent and launcher icon remain independent.
+- **Subcategories** split a project into smaller lists. Capture tasks directly in one, filter entries and rename or remove a subcategory without deleting tasks.
+- **Subscriptions** track renewals in Dates. Add an optional amount, choose multiple reminder days and pause or resume tracking.
+- **Events** can repeat weekly, every two weeks, monthly, quarterly, every six months or yearly. A monthly reminder on the 31st uses the last day of a shorter month and returns to the 31st when possible.
+
 ## [1.4.4](https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.4)
 
 - Small screens and large text get more room for countdowns, calendar headings, task names and date types.

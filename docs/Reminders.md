@@ -24,3 +24,7 @@ Alarm-clock scheduling can show the next alert in Android’s clock or status ba
 - Keep your phone powered on. Actual timing depends on Android, the device and the state of the app.
 
 [Android alarm scheduling](https://developer.android.com/develop/background-work/services/alarms) · [Report a problem](../SUPPORT.md)
+
+## Recurring events and renewals
+
+[Choose a repeat interval in Dates](Features.md#subscriptions). A subscription can keep its renewal date and cost while tracking is paused. Check the next alert after changing a repeat interval or resuming tracking. Dates are local to this phone. Export a backup before changing phones.

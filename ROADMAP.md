@@ -3,6 +3,8 @@
 ## Available
 
 - Offline tasks, notes, ideas, projects and optional encrypted sharing
+- Project subcategories and seven icon packs
+- Subscription reminders and repeating events
 - Local export, restore and recovery copies
 - Timers, laps, countdowns and multiple alerts
 - Three reminder modes and on-device diagnostics

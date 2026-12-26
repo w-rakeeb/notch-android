@@ -44,6 +44,8 @@ public class MainActivity extends Activity {
   Set<String> running = new HashSet<>();
   int[] colors;
   IconPalette tones;
+  IconColors inks;
+  final Subcategories categories = new Subcategories(this);
   String[] accents = {"Apricot", "Mint", "Sky", "Lilac", "Rose", "Honey", "Graphite"};
   String[] kinds = {"Task", "Idea", "Note"};
   int[] marks = {R.drawable.i_circle_check, R.drawable.i_lightbulb, R.drawable.i_file_text};
@@ -142,8 +144,14 @@ public class MainActivity extends Activity {
   }
 
   Drawable icon(int id, int color, int size) {
-    Drawable r = getDrawable(solid ? SolidIcons.resolve(id) : id).mutate();
-    r.setTint(color);
+    return packIcon(id, color, size, inks);
+  }
+
+  Drawable packIcon(int id, int color, int size, IconColors pack) {
+    int resource = solid ? PrismIcons.resolve(id, color, pack, dark) : 0;
+    Drawable r =
+        getDrawable(resource != 0 ? resource : solid ? SolidIcons.resolve(id) : id).mutate();
+    if (resource == 0) r.setTint(color);
     r.setBounds(0, 0, d(size), d(size));
     return r;
   }
@@ -160,6 +168,7 @@ public class MainActivity extends Activity {
     v.setGravity(Gravity.CENTER);
     v.setMinHeight(d(48));
     v.setMinWidth(d(48));
+    if (!inks.original && color == ink) color = inks.tool;
     glyph(v, id, color, 22);
     v.setCompoundDrawablePadding(0);
     pad(v, 11, 10);
@@ -203,7 +212,7 @@ public class MainActivity extends Activity {
   }
 
   int folderColor(Project p) {
-    return tones.project(p == book.inbox(), p.color);
+    return p == book.inbox() ? inks.inbox : tones.project(false, p.color);
   }
 
   int folderIcon(Project p) {
@@ -211,6 +220,7 @@ public class MainActivity extends Activity {
   }
 
   int symbolColor(int id) {
+    if (!inks.original) return inks.glyph(id);
     if (id == R.drawable.i_inbox
         || id == R.drawable.i_calendar_days
         || id == R.drawable.i_calendar_check_2
@@ -479,6 +489,9 @@ public class MainActivity extends Activity {
     edge = tones.edge;
     colors = tones.accents;
     accent = colors[hue];
+    inks =
+        new IconColors(
+            tones, dark, accent, IconColors.index(pref.getString(IconColors.PREF, null)));
     on = tones.on;
     normal = AppearanceUI.face(this, font);
     bold = Typeface.create(normal, Typeface.BOLD);
@@ -755,6 +768,7 @@ public class MainActivity extends Activity {
     drafts.put(project, draft);
     close();
     tab = next;
+    if (!project.equals(id)) categories.selected = null;
     project = id;
     draft = drafts.getOrDefault(id, "");
     visibleRows = 50;
@@ -807,7 +821,8 @@ public class MainActivity extends Activity {
   }
 
   void addHere() {
-    if (tab == 6) datesUI.edit(null, 0);
+    if (tab == 6)
+      datesUI.edit(null, datesUI.filter >= 1 && datesUI.filter <= 4 ? datesUI.filter - 1 : 0);
     else if (tab == 5) focusUI.history();
     else if (directory()) projectEditor(null);
     else editor(selected(), null);
@@ -835,7 +850,7 @@ public class MainActivity extends Activity {
     for (int i = 0; i < targets.length; i++) {
       int k = targets[i];
       boolean active = k == tab;
-      int tint = tones.destination(k);
+      int tint = inks.tab(k);
       LinearLayout v = box(false);
       v.setGravity(Gravity.CENTER);
       String destination = k == 2 ? "Upcoming" : names[i];
@@ -843,7 +858,7 @@ public class MainActivity extends Activity {
       v.setTooltipText(destination);
       v.setSelected(active);
       ImageView glyph = new ImageView(this);
-      glyph.setImageDrawable(icon(ids[i], active ? tint : sub, 19));
+      glyph.setImageDrawable(icon(ids[i], inks.tabIcon(k, active), 19));
       v.addView(glyph, lp(d(19), d(19)));
       gap(v, 2);
       TextView caption = txt(names[i], 11, active ? tint : sub, true);
@@ -899,7 +914,8 @@ public class MainActivity extends Activity {
             14,
             ink,
             true);
-    if (!folder()) glyph(left, R.drawable.i_calendar_days, tones.inbox, 16);
+    if (!folder())
+      glyph(left, R.drawable.i_calendar_days, inks.original ? tones.inbox : inks.event, 16);
     limit(left, roomyText() ? 2 : 1);
     line.addView(left, wt());
     if (roomyText() && !folder() && done > 0) {
@@ -1160,6 +1176,7 @@ public class MainActivity extends Activity {
         inner.addView(context);
         gap(page, 15);
       }
+      if (folder()) categories.strip(selected());
       quick();
       if (solid) {
         filters();
@@ -1257,7 +1274,7 @@ public class MainActivity extends Activity {
           for (Task t : p.entries.values())
             if (!t.done && !t.gone && t.due > 0 && onDay(t, date)) count++;
         for (Milestone event : book.dates.values())
-          if (event.next(LocalDate.now()).equals(date)) count++;
+          if (!event.paused && event.next(LocalDate.now()).equals(date)) count++;
         col.setContentDescription(
             date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d"))
                 + (count > 0 ? ", " + count + (count == 1 ? " item" : " items") : ""));
@@ -1307,7 +1324,7 @@ public class MainActivity extends Activity {
         tool(
             marks[Arrays.asList(kinds).indexOf(kind)],
             "Entry type",
-            tones.entry(kind, false, tones.inbox),
+            inks.capture(kind),
             () ->
                 choose(
                     "Quick capture",
@@ -1339,6 +1356,7 @@ public class MainActivity extends Activity {
           Task t = new Task();
           t.type = kind;
           t.title = val(e);
+          t.category = categories.current();
           t.touch();
           selected().entries.put(t.id, t);
           pref.edit().remove("fold." + selected().id).apply();
@@ -1352,7 +1370,7 @@ public class MainActivity extends Activity {
         tool(
             R.drawable.i_bell,
             "Add reminder and details",
-            tones.reminder,
+            inks.reminder,
             () -> editor(selected(), null)));
     TextView send = tool(R.drawable.i_arrow_right, "Save", solid ? on : accent, capture);
     touch(send, solid ? accent : mix(surface, accent, .13f), solid ? 10 : 15, capture);
@@ -1382,7 +1400,7 @@ public class MainActivity extends Activity {
     for (Project p : book.projects)
       if (project.isEmpty() || p.id.equals(project))
         for (Task t : p.entries.values()) {
-          if (t.gone) continue;
+          if (t.gone || !categories.visible(t)) continue;
           if (tab == 2
               && (t.done
                   || t.due == 0
@@ -1392,7 +1410,7 @@ public class MainActivity extends Activity {
                   || filter == 4 && !t.pin
                   || filter > 0 && filter < 4 && !t.type.equals(kinds[filter - 1]))) continue;
           if (tab == 4
-              && !(t.title + " " + t.body + " " + p.name + " " + t.type)
+              && !(t.title + " " + t.body + " " + p.name + " " + t.type + " " + t.category)
                   .toLowerCase(Locale.ROOT)
                   .contains(query.trim().toLowerCase(Locale.ROOT))) continue;
           items.add(t);
@@ -1711,7 +1729,7 @@ public class MainActivity extends Activity {
         tool(
             ic,
             t.done ? "Reopen" : "Complete",
-            tones.entry(t.type, t.done, folderColor(p)),
+            inks.task(t.type, t.done, folderColor(p)),
             () -> toggle(p, t)));
     LinearLayout info = box(false);
     c.addView(info, wt());
@@ -1726,12 +1744,13 @@ public class MainActivity extends Activity {
       info.addView(body);
     }
     boolean timed = t.due > 0 && !t.done;
-    if ((!grouped && !folder()) || timed) {
+    if ((!grouped && !folder()) || timed || !t.category.isEmpty()) {
       gap(info, solid ? (small ? 1 : 4) : (small ? 3 : 7));
       String meta = grouped || folder() ? "" : p.name;
-      if (timed) meta += (grouped || folder() ? "" : "   /   ") + date(t.due);
+      if (!t.category.isEmpty()) meta += (meta.isEmpty() ? "" : "  /  ") + t.category;
+      if (timed) meta += (meta.isEmpty() ? "" : "   /   ") + date(t.due);
       TextView mt =
-          txt(meta, 12, timed && t.due < System.currentTimeMillis() ? tones.warning : sub, false);
+          txt(meta, 12, timed && t.due < System.currentTimeMillis() ? inks.danger : sub, false);
       limit(mt, small && !roomyText() ? 1 : 2);
       info.addView(mt);
     }
@@ -1739,7 +1758,7 @@ public class MainActivity extends Activity {
         tool(
             t.pin ? R.drawable.i_pin : R.drawable.i_ellipsis,
             "Actions",
-            t.pin ? tones.idea : sub,
+            t.pin ? inks.pin : sub,
             () -> taskOptions(p, t)));
     c.setOnLongClickListener(
         v -> {
@@ -1763,7 +1782,7 @@ public class MainActivity extends Activity {
     tintedRow(
         l,
         R.drawable.i_circle_check,
-        tones.done,
+        inks.done,
         t.done ? "Reopen" : "Mark done",
         null,
         () -> {
@@ -1774,7 +1793,7 @@ public class MainActivity extends Activity {
       tintedRow(
           l,
           R.drawable.i_timer,
-          tones.inbox,
+          inks.original ? tones.inbox : inks.focus,
           "Focus on this",
           null,
           () -> {
@@ -1826,6 +1845,7 @@ public class MainActivity extends Activity {
     if (original == null) {
       t.type = kind;
       t.title = draft;
+      t.category = categories.current();
     }
     if (!exists && tab == 2)
       t.due =
@@ -1922,15 +1942,24 @@ public class MainActivity extends Activity {
                                     book.projects.add(added);
                                     Alarm.save();
                                     target[0] = added;
+                                    t.category = "";
                                     run();
                                   })
                               .show();
                         } else {
+                          if (target[0] != book.projects.get(index)) t.category = "";
                           target[0] = book.projects.get(index);
                           run();
                         }
                       });
                 });
+            tintedRow(
+                controls,
+                R.drawable.i_tag,
+                inks.original ? tones.inbox : inks.action,
+                t.category.isEmpty() ? "Subcategory" : t.category,
+                t.category.isEmpty() ? null : "Subcategory",
+                () -> categories.assign(target[0], t, this));
             row(
                 controls,
                 R.drawable.i_bell,
@@ -1968,7 +1997,7 @@ public class MainActivity extends Activity {
             say("Choose a future reminder");
             return;
           }
-          if (exists && from.entries.get(t.id).edit != rev) {
+          if (exists && (from.entries.get(t.id) == null || from.entries.get(t.id).edit != rev)) {
             say("Updated elsewhere. Reopen before editing.");
             return;
           }
@@ -1985,6 +2014,7 @@ public class MainActivity extends Activity {
           if (!exists) draft = "";
           if (t.due > 0 && !Alarm.enabled(this)) allow();
           if (folder() && target[0] == from) {
+            if (!categories.visible(t)) categories.selected = t.category;
             close();
             if (!exists) filter = 0;
             render(false);
@@ -2235,6 +2265,7 @@ public class MainActivity extends Activity {
   void options(Project p) {
     LinearLayout l = panel("Project options");
     note(l, p.name + "  ·  " + summary(p));
+    row(l, R.drawable.i_tag, "Subcategories", null, () -> categories.manage(p));
     if (p.code.isEmpty()) {
       if (p != book.inbox())
         row(l, R.drawable.i_pencil, "Rename & color", null, () -> projectEditor(p));
@@ -2524,7 +2555,13 @@ public class MainActivity extends Activity {
     EditText title = field("Shared project name", name, 60, false);
     l.addView(title);
     gap(l, 8);
-    selectable(l, "Include details", "Notes and links", accent, flags[0], on -> flags[0] = on);
+    selectable(
+        l,
+        "Include details",
+        "Notes, links and subcategories",
+        accent,
+        flags[0],
+        on -> flags[0] = on);
     selectable(
         l, "Include reminders", "Future reminders only", accent, flags[1], on -> flags[1] = on);
     note(
@@ -2569,6 +2606,7 @@ public class MainActivity extends Activity {
                 if (!t.gone) {
                   if (s.length() > 0) s.append("\n\n");
                   s.append(t.done ? "✓ " : "").append(t.title);
+                  if (flags[0] && !t.category.isEmpty()) s.append(" · ").append(t.category);
                   if (flags[0] && !t.body.isEmpty()) s.append("\n").append(t.body);
                   if (flags[1] && !t.done && t.due > System.currentTimeMillis())
                     s.append("\n")

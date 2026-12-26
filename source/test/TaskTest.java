@@ -7,6 +7,8 @@ import java.time.*;
 
 public class TaskTest {
   public static void main(String[] args) throws Exception {
+    packs();
+    organization();
     for (boolean dark : new boolean[] {false, true}) {
       IconPalette tones = new IconPalette(dark);
       assert tones.folders.length == 6;
@@ -146,7 +148,9 @@ public class TaskTest {
     assert IconPalette.index(7, 7) == 0;
     IconPalette colors = new IconPalette(false);
     assert colors.project(false, Integer.MAX_VALUE) == colors.folders[0];
-    assert Sync.newer("v1.4.5")
+    assert Sync.newer("v1.5.1")
+        && !Sync.newer("v1.5.0")
+        && !Sync.newer("v1.4.5")
         && !Sync.newer("v1.4.4")
         && !Sync.newer("v1.4.3")
         && !Sync.newer("v1.4.2")
@@ -200,6 +204,154 @@ public class TaskTest {
 
   static double luminance(int c) {
     return .2126 * linear(c >> 16) + .7152 * linear(c >> 8) + .0722 * linear(c);
+  }
+
+  static void organization() throws Exception {
+    Book book = new Book();
+    Project p = new Project("Studio", 3);
+    book.projects.add(p);
+    Task task = new Task();
+    task.title = "Photo book";
+    task.category = "Printing";
+    task.touch();
+    p.entries.put(task.id, task);
+    assert p.changeCategory("", "Research");
+    assert !p.changeCategory("", "research");
+    assert p.categories().contains("printing");
+    Project peer = p.copy();
+    assert p.changeCategory("Printing", "Press");
+    assert task.category.equals("Press") && peer.merge(p) > 0 && p.merge(peer) == 0;
+    assert peer.changeCategory("Press", "") && peer.entries.get(task.id).category.isEmpty();
+    assert p.merge(peer) > 0 && !p.categories().contains("Press");
+    assert p.merge(peer) == 0;
+    assert p.count() == 1 && !p.entries.get(task.id).gone;
+    task = p.entries.get(task.id);
+    task.category = "Research";
+    task.touch();
+    assert p.changeCategory("", "Empty");
+    assert new Book(book.encode(true), true).find(p.id).categories().size() == 2;
+    Book restored = new Book(book.encode(false), false);
+    Book copy = new Book();
+    copy.importCopies(restored, System.currentTimeMillis());
+    assert copy.projects.get(1).categories().contains("Empty");
+    assert copy.projects.get(1).entries.firstEntry().getValue().category.equals("Research");
+    Project privateCopy =
+        Sharing.collection("Public", java.util.Collections.singletonList(task), false, false, 100);
+    assert !privateCopy.json().toString().contains("Research");
+    task.erase();
+    assert !task.json().toString().contains("Research");
+    System.out.println(
+        "PASS subcategory assignment, rename, safe removal, two-way merge, backups and private"
+            + " copies");
+
+    Milestone sub = new Milestone();
+    sub.type(3);
+    sub.name = "Cloud storage";
+    sub.price = "$9.99";
+    sub.date = LocalDate.of(2024, 1, 31);
+    sub.minute = 9 * 60;
+    sub.leads.add(3);
+    assert sub.next(LocalDate.of(2024, 2, 2)).equals(LocalDate.of(2024, 2, 29));
+    assert sub.next(LocalDate.of(2024, 3, 1)).equals(LocalDate.of(2024, 3, 31));
+    assert sub.next(LocalDate.of(2025, 2, 1)).equals(LocalDate.of(2025, 2, 28));
+    assert sub.next(LocalDate.of(2025, 4, 30)).equals(LocalDate.of(2025, 4, 30));
+    ZoneId zone = ZoneId.of("America/New_York");
+    long prior = ZonedDateTime.of(2025, 2, 25, 8, 0, 0, 0, zone).toInstant().toEpochMilli();
+    long ahead = sub.nextAlarm(prior, zone);
+    assert Instant.ofEpochMilli(ahead).atZone(zone).toLocalDate().equals(LocalDate.of(2025, 2, 25));
+    assert sub.alarmDate(ahead, zone).equals(LocalDate.of(2025, 2, 28));
+    long today = sub.nextAlarm(ahead, zone);
+    assert Instant.ofEpochMilli(today).atZone(zone).toLocalDate().equals(LocalDate.of(2025, 2, 28));
+    long march = sub.nextAlarm(today, zone);
+    assert Instant.ofEpochMilli(march)
+        .atZone(zone)
+        .equals(ZonedDateTime.of(2025, 3, 28, 9, 0, 0, 0, zone));
+    sub.paused = true;
+    assert sub.nextAlarm(today, zone) == 0;
+    book.dates.put(sub.id, sub);
+    Milestone paused = new Book(book.encode(false), false).dates.get(sub.id);
+    assert paused.paused && paused.leads.size() == 2 && paused.price.equals("$9.99");
+    paused.paused = false;
+    assert paused.nextAlarm(today, zone) == march;
+    sub.paused = false;
+    sub.frequency(4);
+    assert sub.next(LocalDate.of(2025, 2, 1)).equals(LocalDate.of(2025, 4, 30));
+    sub.frequency(5);
+    assert sub.next(LocalDate.of(2025, 2, 1)).equals(LocalDate.of(2025, 7, 31));
+    sub.frequency(6);
+    assert sub.next(LocalDate.of(2025, 2, 1)).equals(LocalDate.of(2026, 1, 31));
+    sub.type(2);
+    sub.price = "";
+    sub.date = LocalDate.of(2026, 6, 1);
+    sub.frequency(1);
+    sub.only(14);
+    assert sub.next(LocalDate.of(2026, 6, 2)).equals(LocalDate.of(2026, 6, 8));
+    long t = LocalDate.of(2026, 6, 8).atTime(9, 0).atZone(zone).toInstant().toEpochMilli();
+    assert sub.alarmDate(t, zone).equals(LocalDate.of(2026, 6, 22));
+    assert sub.nextAlarm(t - 1, zone) == t;
+    sub.frequency(2);
+    assert sub.next(LocalDate.of(2026, 6, 2)).equals(LocalDate.of(2026, 6, 15));
+    sub.frequency(0);
+    assert sub.nextAlarm(t, zone) == 0;
+    System.out.println(
+        "PASS subscription schedules, paused alerts, month ends, leap years, repeated events, early"
+            + " warnings and DST");
+  }
+
+  static void packs() {
+    assert IconColors.index(null) == IconColors.PRISM;
+    assert IconColors.index("old-value") == IconColors.PRISM;
+    assert IconColors.ORDER[0] == IconColors.PRISM;
+    java.util.Set<String> keys = new java.util.HashSet<>();
+    for (int k : IconColors.ORDER) {
+      assert keys.add(IconColors.key(k));
+      assert IconColors.index(IconColors.key(k)) == k;
+    }
+    assert keys.size() == 7 && keys.size() == IconColors.TITLES.length;
+    int count = 0, checks = 0;
+    for (boolean dark : new boolean[] {true, false})
+      for (boolean solid : new boolean[] {true, false})
+        for (int h = 0; h < 7; h++)
+          for (int k : IconColors.ORDER) {
+            IconPalette base = new IconPalette(dark, solid, h == 6);
+            IconColors c = new IconColors(base, dark, base.accents[h], k);
+            for (int folder : base.folders) {
+              assert c.task("Task", false, folder) == (c.original ? folder : c.open);
+              assert c.task("Task", true, folder) == c.done;
+              assert c.task("Idea", false, folder) == c.idea;
+              assert c.task("Note", false, folder) == c.note;
+            }
+            assert c.capture("Task") == c.inbox;
+            for (int tab : new int[] {0, 1, 2, 5, 6}) {
+              assert c.tabIcon(tab, true) == c.tab(tab);
+              if (c.original) assert c.tab(tab) == base.destination(tab);
+              if (k == IconColors.INK) assert c.tab(tab) == base.accents[h];
+              if (k != IconColors.VIVID) assert c.tabIcon(tab, false) == base.sub;
+              check(c.tab(tab), blend(base.surface, c.tab(tab), dark ? .14f : .075f), 4.5);
+              if (!c.original) checks++;
+            }
+            if (!c.original)
+              for (int background : new int[] {base.bg, base.surface, base.lift}) {
+                for (int fg :
+                    new int[] {
+                      c.inbox, c.open, c.idea, c.note, c.reminder, c.pin, c.project, c.tool
+                    }) {
+                  check(fg, background, 3);
+                  checks++;
+                }
+                for (int fg :
+                    new int[] {
+                      c.done, c.danger, c.focus, c.birthday, c.anniversary, c.event, c.action
+                    }) {
+                  check(fg, background, 4.5);
+                  checks++;
+                }
+              }
+            count++;
+          }
+    assert count == 196 && checks == 8400;
+    System.out.println(
+        "PASS " + count + " icon pack combinations and " + checks + " foreground contrast checks");
   }
 
   static int blend(int bg, int tint, float x) {

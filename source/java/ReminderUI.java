@@ -152,7 +152,7 @@ final class ReminderUI {
                         ? "Alarm clock for tasks and dates"
                         : Reminders.mode() == 1 ? "Alarm clock for tasks" : "Regular exact alarms",
             14,
-            enabled && exact ? a.tones.done : a.tones.warning,
+            enabled && exact ? a.inks.done : a.inks.danger,
             true));
     l.addView(status);
     a.row(

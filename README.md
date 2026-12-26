@@ -11,14 +11,14 @@
 <p align="center">
 <picture>
   <source media="(max-width: 680px)" srcset="showcase/inbox-small.png">
-  <img src="showcase/inbox.png" width="100%" alt="Notch in Graphite. The Solid home screen groups a photo idea in Inbox and two tasks in Studio.">
+  <img src="showcase/inbox.png" width="100%" alt="Notch in Graphite. Prism icons mark the Inbox, Studio and Weekend projects.">
 </picture>
 </p>
 
 <p align="center">
   <a href="https://github.com/w-rakeeb/notch-android/releases/latest"><img alt="Latest stable release" src="https://img.shields.io/github/v/release/w-rakeeb/notch-android?label=Release&amp;style=flat&amp;labelColor=242830&amp;color=43546A"></a>
   <a href="docs/Getting-Started.md"><img alt="Android 8 or later" src="https://img.shields.io/badge/Android-8%2B-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
-  <a href="https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.4"><img alt="APK size 855 KiB" src="https://img.shields.io/badge/APK-855%20KiB-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
+  <a href="https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.0"><img alt="APK size 884 KiB" src="https://img.shields.io/badge/APK-884%20KiB-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
   <a href="LICENSE"><img alt="GPL v3 only" src="https://img.shields.io/badge/License-GPL--3.0--only-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
 </p>
 
@@ -31,19 +31,19 @@
 
 ## From inbox to project
 
-Save a thought in **Inbox** while it’s fresh. If you already know where it goes, open a project first. The arrow saves the entry there.
+Save a thought in **Inbox** while it’s fresh. If you already know where it goes, open a project first. In that folder, create a **subcategory** such as Design or Printing. Select it before typing to file the new entry there.
 
 | On your phone | Try this |
 | --- | --- |
 | **Capture** | Tap the icon beside the input to switch between a task, an idea and a note. You can also share text from another app. |
 | **Organize** | Tap the grid on Home for Cards, Compact or By project. Tap a heading to collapse a list. Hold it to open the folder. |
 | **Plan** | Tap the bell to set a reminder. In Upcoming, pick a day to see its tasks and dates together. |
-| **Personalize** | Choose a theme, accent and typeface in Settings. The launcher icon has its own color. [Try all 14 color previews](https://notch-android.vercel.app/#appearance). |
+| **Personalize** | **Settings → Icon colors** opens seven packs, including Prism and Original. The launcher icon has its own color. [Preview icons and accents](https://notch-android.vercel.app/#appearance). |
 
 <p align="center">
 <picture>
   <source media="(max-width: 680px)" srcset="showcase/tools-small.png">
-  <img src="showcase/tools.png" width="100%" alt="A 25-minute Pomo session for sketching a cover, alongside countdowns to birthdays, anniversaries and events.">
+  <img src="showcase/tools.png" width="100%" alt="A 25-minute Pomo session for sketching a cover, alongside countdowns to birthdays, anniversaries, renewals and events.">
 </picture>
 </p>
 
@@ -52,6 +52,8 @@ Save a thought in **Inbox** while it’s fresh. If you already know where it goe
 **Start a session.** Hold a task and choose **Focus on this**. The default timer starts with 25 minutes of work and a five-minute break. Tap the idle dial to change it. Use Stopwatch for open-ended work and mark laps as you go. Finishing a session leaves the task open.
 
 **Remember a date.** Add a birthday even if you only know the month and day. For an anniversary, choose multiple alerts up to 30 days early. Check the countdown in Dates.
+
+**Track renewals.** Open **Dates → + → Subscription**. Add an optional cost and choose when to get a heads-up. Open a subscription to pause alerts. [See the new screens](docs/Screenshots.md#subscriptions).
 
 **Test your phone.** Enable Notifications and Alarms & reminders. In **Settings → Reminder diagnostics**, tap **Test in 30 seconds** and lock your phone. Precise mode may show your next alert in Android’s clock. [Compare reminder modes](docs/Reminders.md)
 
@@ -97,15 +99,15 @@ Open **Settings → Backup & restore → Export backup**. Keep the readable file
 </details>
 
 <details>
-<summary><strong>Verify Notch 1.4.4</strong></summary>
+<summary><strong>Verify Notch 1.5.0</strong></summary>
 
-This SHA-256 belongs to the signed [1.4.4 APK](https://github.com/w-rakeeb/notch-android/releases/download/v1.4.4/Notch.apk). Compare it with your downloaded file. In PowerShell, run `Get-FileHash .\Notch.apk -Algorithm SHA256` in the download folder.
+This SHA-256 belongs to the signed [1.5.0 APK](https://github.com/w-rakeeb/notch-android/releases/download/v1.5.0/Notch.apk). Compare it with your downloaded file. In PowerShell, run `Get-FileHash .\Notch.apk -Algorithm SHA256` in the download folder.
 
 ```text
-d4a179007b6d90083316336ae5e59862bf590ff821cfde94f941cd1dca0939a3
+7d7f5d9eba150259274aec740747c2a5086a103ab19286e88009674d014b1e63
 ```
 
-[Release notes](https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.4) · [Installation help](docs/Troubleshooting.md)
+[Release notes](https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.0) · [Installation help](docs/Troubleshooting.md)
 
 </details>
 

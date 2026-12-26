@@ -7,7 +7,40 @@ import java.util.*;
 import org.json.*;
 
 final class Milestone {
-  static final String[] TYPES = {"Birthday", "Anniversary", "Event"};
+  static final String[] TYPES = {"Birthday", "Anniversary", "Event", "Subscription"};
+  static final int SUBSCRIPTION = 3;
+  static final String[] SCHEDULES = {
+    "Once", "Weekly", "Every 2 weeks", "Monthly", "Quarterly", "Every 6 months", "Yearly"
+  };
+  static final int MONTHLY = 3, YEARLY = 6;
+  int period;
+  String price = "";
+  boolean paused;
+
+  int frequency() {
+    return annual ? YEARLY : period;
+  }
+
+  void frequency(int value) {
+    annual = value == YEARLY;
+    period = annual ? 0 : value;
+  }
+
+  void type(int k) {
+    kind = k;
+    unknown = false;
+    paused = false;
+    frequency(k == SUBSCRIPTION ? MONTHLY : k == 2 ? 0 : YEARLY);
+  }
+
+  boolean recurring() {
+    return annual || period > 0;
+  }
+
+  String schedule() {
+    return SCHEDULES[frequency()];
+  }
+
   String id = Book.id(), name = "", group = "", notes = "";
   int kind, minute = 540;
   final TreeSet<Integer> leads = new TreeSet<>();
@@ -18,7 +51,7 @@ final class Milestone {
   }
 
   boolean alerts() {
-    return !leads.isEmpty();
+    return !paused && !leads.isEmpty();
   }
 
   boolean annual = true, unknown;
@@ -35,6 +68,9 @@ final class Milestone {
     group = j.optString("group", "");
     notes = j.optString("notes", "");
     kind = j.getInt("kind");
+    period = j.optInt("period", 0);
+    price = j.optString("price", "").trim();
+    paused = j.optBoolean("paused", false);
     minute = j.getInt("minute");
     int lead = j.getInt("lead");
     if (j.has("leads")) {
@@ -52,7 +88,13 @@ final class Milestone {
     fired = j.optLong("fired", 0);
     pending = j.optLong("pending", 0);
     if (kind < 0
-        || kind > 2
+        || kind >= TYPES.length
+        || period < 0
+        || period >= YEARLY
+        || (period > 0 && (annual || kind < 2))
+        || (kind == SUBSCRIPTION && (!recurring() || unknown))
+        || price.length() > 32
+        || (kind != SUBSCRIPTION && (paused || !price.isEmpty()))
         || minute < 0
         || minute >= 1440
         || lead < -1
@@ -73,6 +115,9 @@ final class Milestone {
         .put("group", group)
         .put("notes", notes)
         .put("kind", kind)
+        .put("price", price.isEmpty() ? null : price)
+        .put("period", period == 0 ? null : Integer.valueOf(period))
+        .put("paused", paused ? Boolean.TRUE : null)
         .put("date", date.toString())
         .put("annual", annual)
         .put("unknown", unknown)
@@ -92,6 +137,19 @@ final class Milestone {
   }
 
   LocalDate next(LocalDate today) {
+    // Always advance from the original day. Jan 31 -> Feb 28 -> Mar 31.
+    if (period > 0 && today.isAfter(date)) {
+      if (period <= 2) {
+        long stride = period * 7L;
+        long days = ChronoUnit.DAYS.between(date, today);
+        return date.plusDays(((days + stride - 1) / stride) * stride);
+      }
+      int months = period == MONTHLY ? 1 : period == 4 ? 3 : 6;
+      long elapsed = ChronoUnit.MONTHS.between(YearMonth.from(date), YearMonth.from(today));
+      long base = (elapsed / months) * months;
+      LocalDate candidate = date.plusMonths(base);
+      return candidate.isBefore(today) ? date.plusMonths(base + months) : candidate;
+    }
     if (!annual || (!unknown && date.isAfter(today))) return date;
     MonthDay md = MonthDay.from(date);
     LocalDate d = md.atYear(today.getYear());
@@ -106,43 +164,36 @@ final class Milestone {
     return unknown ? -1 : on.getYear() - date.getYear();
   }
 
-  // Include the following year because its early warnings can fall in December.
-  // The stored primary "lead" keeps older backups and clients usable.
+  // Solve each reminder independently. A long lead can fall before the preceding renewal.
   long nextAlarm(long now, ZoneId zone) {
     if (!alerts()) return 0;
     long after = Math.max(now, fired);
-    LocalDate day = Instant.ofEpochMilli(after).atZone(zone).toLocalDate();
-    LocalDate occurrence = next(day);
+    LocalDate today = Instant.ofEpochMilli(after).atZone(zone).toLocalDate();
     long first = Long.MAX_VALUE;
-    for (int n = 0; n < (annual ? 3 : 1); n++) {
-      for (int days : leads.descendingSet()) {
-        long at =
-            occurrence
-                .minusDays(days)
-                .atTime(minute / 60, minute % 60)
-                .atZone(zone)
-                .toInstant()
-                .toEpochMilli();
-        if (at > after) {
-          first = Math.min(first, at);
-          break;
-        }
+    for (int lead : leads) {
+      LocalDate from = today.plusDays(lead);
+      LocalDate target = next(from);
+      if (target.isBefore(from)) continue;
+      long at = atTime(target.minusDays(lead), zone);
+      if (at <= after && recurring()) {
+        target = next(from.plusDays(1));
+        at = atTime(target.minusDays(lead), zone);
       }
-      if (first != Long.MAX_VALUE && leads.last() < 365) break;
-      occurrence = MonthDay.from(date).atYear(occurrence.getYear() + 1);
+      if (at > after) first = Math.min(first, at);
     }
     return first == Long.MAX_VALUE ? 0 : first;
   }
 
+  private long atTime(LocalDate local, ZoneId zone) {
+    return local.atTime(minute / 60, minute % 60).atZone(zone).toInstant().toEpochMilli();
+  }
+
   LocalDate alarmDate(long at, ZoneId zone) {
     LocalDate alert = Instant.ofEpochMilli(at).atZone(zone).toLocalDate();
-    LocalDate occurrence = next(alert);
-    for (int offset : leads) {
-      LocalDate target = alert.plusDays(offset);
-      if (target.equals(occurrence)
-          || annual && target.equals(MonthDay.from(date).atYear(occurrence.getYear() + 1)))
-        return target;
+    for (int lead : leads) {
+      LocalDate target = alert.plusDays(lead);
+      if (next(target).equals(target)) return target;
     }
-    return occurrence;
+    return next(alert);
   }
 }

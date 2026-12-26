@@ -1,8 +1,8 @@
 # Inside Notch
 
-These are full-resolution captures of the Solid interface on Android with sample projects. Tap a screen to open the original **1272 × 2772** PNG.
+These are full-resolution captures of the Solid interface on Android with sample projects. Tap a screen to open the original PNG at full resolution.
 
-[Home](#home) · [Focus](#focus) · [Planning](#planning) · [Back to Notch](../README.md)
+[Home](#home) · [Subcategories](#subcategories-and-icons) · [Subscriptions](#subscriptions) · [Focus](#focus) · [Planning](#planning) · [Back to Notch](../README.md)
 
 ## Home
 
@@ -20,6 +20,14 @@ Open a folder directly, or choose a different accent, typeface and icon in Setti
   <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/projects.png"><img src="../showcase/screens/projects.png" width="47%" alt="Projects with open counts for Inbox, Studio and Weekend"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/settings.png"><img src="../showcase/screens/settings.png" width="47%" alt="Solid appearance settings with all seven accents visible"></a>
 </p>
 
+## Subcategories and icons
+
+Filter Studio by Design or Printing. In Settings, choose one of seven icon packs without changing the accent.
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/categories.png"><img src="../showcase/screens/categories.png" width="47%" alt="Studio project with two subcategories"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/packs.png"><img src="../showcase/screens/packs.png" width="47%" alt="Icon color selector with Prism selected"></a>
+</p>
+
 ## Focus
 
 Start a 25-minute focus session or use the stopwatch to record laps.
@@ -34,6 +42,14 @@ Check upcoming reminders for the week or browse birthdays and events by month.
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/upcoming.png"><img src="../showcase/screens/upcoming.png" width="47%" alt="Upcoming tasks and dates for the week"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/dates.png"><img src="../showcase/screens/dates.png" width="47%" alt="Date countdowns grouped by month"></a>
+</p>
+
+## Subscriptions
+
+Review the next renewal or set reminders for the day itself and three days before.
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/subscriptions.png"><img src="../showcase/screens/subscriptions.png" width="47%" alt="Photo storage renewal in five days"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/renewal.png"><img src="../showcase/screens/renewal.png" width="47%" alt="Monthly renewal date and notification controls"></a>
 </p>
 
 [All features](Features.md) · [Get started](Getting-Started.md) · [Download for Android](https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk)

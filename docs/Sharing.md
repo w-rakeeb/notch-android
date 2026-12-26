@@ -14,3 +14,7 @@ Notch checks on open and after edits. Optional checks run about every two minute
 - Each encrypted project can contain up to 192 KiB. Split large lists into smaller projects. The hosted service also has a total capacity limit. If creation fails, keep your local copy and retry later.
 - Only project entries are shared. Dates, Focus history and personal settings stay on the phone.
 - [Privacy](../PRIVACY.md) explains the hosted service. [Export a backup](Getting-Started.md) before moving devices.
+
+## Subcategories and dates
+
+Update both installations to 1.5.0 or later before using subcategories together. Sharing a project includes its subcategories. Personal dates, renewal costs and subscription alerts stay outside project sharing.

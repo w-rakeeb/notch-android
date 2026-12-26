@@ -2,9 +2,9 @@
 
 ## On your phone
 
-No account is needed. Notch stores notebooks, dates, preferences, timer history and local recovery copies in app storage. Android system backup is disabled for the app. Notification previews can show task text or names according to your phone settings. Alarm-clock scheduling can show the next alert time in Android.
+No account is needed. Subscription costs are optional text. Notch does not connect to banks or merchants. Notch stores notebooks, dates, preferences, timer history and local recovery copies in app storage. Android system backup is disabled for the app. Notification previews can show task text or names according to your phone settings. Alarm-clock scheduling can show the next alert time in Android.
 
-**Backup & restore** exports readable JSON through the Android file picker. The file contains entries, dates and reminders. Invitation codes and focus history stay out of the export. Protect it wherever you save it.
+**Backup & restore** exports readable JSON through the Android file picker. The file contains entries, subcategories, dates, optional renewal costs and reminders. Invitation codes and focus history stay out of the export. Protect it wherever you save it.
 
 ## When you choose to share
 

@@ -21,10 +21,12 @@ final class DatesUI {
   }
 
   int color(Milestone m) {
-    return m.kind == 0 ? a.tones.folders[4] : m.kind == 1 ? a.tones.note : a.tones.selected;
+    if (m.kind == Milestone.SUBSCRIPTION) return a.inks.done;
+    return m.kind == 0 ? a.inks.birthday : m.kind == 1 ? a.inks.anniversary : a.inks.event;
   }
 
   int icon(Milestone m) {
+    if (m.kind == Milestone.SUBSCRIPTION) return R.drawable.i_renewal;
     return m.kind == 0
         ? R.drawable.cake
         : m.kind == 1 ? R.drawable.heart : R.drawable.i_calendar_days;
@@ -39,6 +41,9 @@ final class DatesUI {
   }
 
   String milestone(Milestone m, LocalDate day) {
+    if (m.kind == Milestone.SUBSCRIPTION)
+      return m.schedule() + (m.price.isEmpty() ? "" : " · " + m.price);
+    if (m.kind == 2 && m.recurring()) return m.schedule();
     int age = m.years(m.next(day));
     if (age <= 0 || m.kind == 2) return Milestone.TYPES[m.kind];
     return m.kind == 0 ? "Turns " + age : age + (age == 1 ? " year" : " years");
@@ -61,14 +66,15 @@ final class DatesUI {
     LinearLayout tags = a.box(true);
     scroll.addView(tags);
     page.addView(scroll);
-    String[] names = {"All", "Birthdays", "Anniversaries", "Events", "Past"};
+    String[] names = {"All", "Birthdays", "Anniversaries", "Events", "Subscriptions", "Past"};
+    int[] order = {0, 4, 1, 2, 3, 5};
     for (int i = 0; i < names.length; i++) {
-      int k = i;
+      int k = order[i];
       TextView chip =
           a.pill(
-              names[i],
+              names[k],
               0,
-              filter == i,
+              filter == k,
               () -> {
                 filter = k;
                 a.render(false);
@@ -77,7 +83,7 @@ final class DatesUI {
       a.pad(chip, 8, 9);
       tags.addView(chip);
       if (i < names.length - 1) a.gap(tags, 5);
-      if (filter == i)
+      if (filter == k)
         chip.post(() -> scroll.scrollTo(Math.max(0, chip.getRight() - scroll.getWidth()), 0));
     }
     if (search) {
@@ -133,10 +139,20 @@ final class DatesUI {
     String heading = "";
     for (Milestone m : sorted(shown)) {
       long delta = m.days(shown);
-      if ((filter == 4) != (delta < 0) || filter > 0 && filter < 4 && filter != m.kind + 1)
+      if ((filter == 5) != (delta < 0) || filter > 0 && filter < 5 && filter != m.kind + 1)
         continue;
       if (!group.isEmpty() && !group.equalsIgnoreCase(m.group)) continue;
-      if (!(m.name + " " + m.group + " " + m.notes)
+      if (!(m.name
+              + " "
+              + m.group
+              + " "
+              + m.notes
+              + " "
+              + Milestone.TYPES[m.kind]
+              + " "
+              + m.price
+              + " "
+              + m.schedule())
           .toLowerCase(Locale.ROOT)
           .contains(query.trim().toLowerCase(Locale.ROOT))) continue;
       String key =
@@ -153,11 +169,15 @@ final class DatesUI {
     }
     if (results.getChildCount() == 0) {
       a.gap(results, 20);
-      if (a.book.dates.isEmpty()) {
+      if (filter == 4 && query.isEmpty() && group.isEmpty()) {
+        results.addView(a.title("Track a renewal", 22));
+        a.note(results, "Set the next billing date, the cost and how early to remind you.");
+        results.addView(a.button("Add subscription", R.drawable.i_plus, true, () -> edit(null, 3)));
+      } else if (a.book.dates.isEmpty()) {
         results.addView(a.title("Remember a date", 22));
-        a.note(results, "Count down to an event or set a yearly reminder.");
+        a.note(results, "Track special days, events and renewals.");
         LinearLayout c = a.card(results);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < Milestone.TYPES.length; i++) {
           Milestone m = new Milestone();
           m.kind = i;
           a.tintedRow(
@@ -166,7 +186,10 @@ final class DatesUI {
               color(m),
               Milestone.TYPES[i],
               new String[] {
-                    "With or without a birth year", "Track years together", "One time or yearly"
+                    "With or without a birth year",
+                    "Track years together",
+                    "Once or on a schedule",
+                    "Get a reminder before renewal"
                   }
                   [i],
               () -> edit(null, m.kind));
@@ -216,9 +239,14 @@ final class DatesUI {
             a.sub,
             false);
     if (m.alerts() && m.nextAlarm(System.currentTimeMillis(), ZoneId.systemDefault()) > 0)
-      a.glyph(info, R.drawable.i_bell, a.tones.reminder, 12);
+      a.glyph(info, R.drawable.i_bell, a.inks.reminder, 12);
     left.addView(info);
-    TextView right = a.txt(countdown(m, day), 14, m.days(day) < 0 ? a.sub : color(m), true);
+    TextView right =
+        a.txt(
+            m.paused ? "Paused" : countdown(m, day),
+            14,
+            m.paused || m.days(day) < 0 ? a.sub : color(m),
+            true);
     if (a.roomyText()) {
       a.gap(left, 4);
       left.addView(right);
@@ -234,7 +262,7 @@ final class DatesUI {
     int count = 0;
     for (Milestone m : sorted(now)) {
       long delta = m.days(now);
-      if (delta < 0 || (offset < 0 ? delta > 6 : offset != delta)) continue;
+      if (m.paused || delta < 0 || (offset < 0 ? delta > 6 : offset != delta)) continue;
       if (count++ == 0) a.heading(parent, "Dates");
       card(parent, m, now);
     }
@@ -275,7 +303,9 @@ final class DatesUI {
 
   void chooseAlerts(Milestone m, Runnable redraw) {
     TreeSet<Integer> selected = new TreeSet<>(m.leads);
-    TreeSet<Integer> options = new TreeSet<>(Arrays.asList(0, 1, 3, 7, 14, 28, 30));
+    TreeSet<Integer> options = new TreeSet<>(Arrays.asList(0, 1, 2, 3, 5, 7, 14, 21, 28, 30));
+    if (m.period > 0 && m.period <= 3)
+      options.removeIf(d -> d >= (m.period == 3 ? 28 : m.period * 7));
     options.addAll(selected);
     Dialog dialog =
         new Dialog(
@@ -352,17 +382,43 @@ final class DatesUI {
     a.glyph(name, icon(m), color(m), 23);
     l.addView(name);
     a.gap(l, 9);
-    l.addView(a.txt(countdown(m, now), 32, color(m), true));
+    l.addView(a.txt(m.paused ? "Paused" : countdown(m, now), 32, color(m), true));
     a.note(
         l,
-        TimeText.date(m.next(now)) + "  ·  " + milestone(m, now) + (m.annual ? "  ·  Yearly" : ""));
+        TimeText.date(m.next(now))
+            + "  ·  "
+            + milestone(m, now)
+            + (m.annual && m.kind < 2 ? "  ·  Yearly" : ""));
     if (!m.group.isEmpty()) a.note(l, m.group);
     if (!m.notes.isEmpty()) {
       TextView text = a.txt(m.notes, 15, a.ink, false);
       text.setTextIsSelectable(true);
       l.addView(text);
     }
-    if (m.annual) a.row(l, R.drawable.i_calendar_days, "Original date", origin(m), null);
+    if (m.recurring())
+      a.row(
+          l,
+          R.drawable.i_calendar_days,
+          m.kind >= 2 ? "First date" : "Original date",
+          origin(m),
+          null);
+    if (m.kind == Milestone.SUBSCRIPTION) {
+      a.row(
+          l,
+          R.drawable.i_refresh_cw,
+          m.paused ? "Resume tracking" : "Pause tracking",
+          m.paused ? "Bring renewals back to Upcoming" : "Hide from Upcoming and stop alerts",
+          () -> {
+            PlannerAlarm.cancel(a, m);
+            m.paused = !m.paused;
+            m.pending = 0;
+            Alarm.save();
+            PlannerAlarm.dates(a, false);
+            a.close();
+            a.render(false);
+            if (m.alerts() && !Alarm.enabled(a)) a.allow();
+          });
+    }
     long next = m.nextAlarm(System.currentTimeMillis(), ZoneId.systemDefault());
     a.row(
         l,
@@ -402,14 +458,15 @@ final class DatesUI {
   void edit(Milestone original, int kind) {
     Milestone m = original == null ? new Milestone() : original.copy();
     if (original == null) {
-      m.kind = kind;
-      m.annual = kind != 2;
+      m.type(kind);
+      if (kind == Milestone.SUBSCRIPTION) m.leads.add(3);
     }
     LinearLayout l = a.panel(original == null ? "New date" : "Edit date");
     EditText name = a.field("Person or event", m.name, 120, false);
     EditText groupName = a.field("Group · optional", m.group, 40, false);
     EditText notes = a.field("Notes", m.notes, 4000, true);
-    LinearLayout choices = a.box(!a.roomyText());
+    EditText cost = a.field("Amount and currency · optional", m.price, 32, false);
+    LinearLayout choices = a.box(false);
     l.addView(choices);
     a.gap(l, 12);
     l.addView(name);
@@ -420,35 +477,48 @@ final class DatesUI {
           public void run() {
             choices.removeAllViews();
             options.removeAllViews();
-            for (int i = 0; i < 3; i++) {
+            name.setHint(m.kind == 3 ? "Subscription name" : m.kind == 2 ? "Event name" : "Name");
+            LinearLayout line = null;
+            int columns = a.getResources().getConfiguration().fontScale > 1.5f ? 1 : 2;
+            for (int i = 0; i < Milestone.TYPES.length; i++) {
               int k = i;
+              if (k % columns == 0) {
+                line = a.box(true);
+                if (k > 0) a.gap(choices, 5);
+                choices.addView(line, a.lp(-1, -2));
+              } else a.gap(line, 5);
               TextView chip =
                   a.pill(
-                      Milestone.TYPES[i],
+                      Milestone.TYPES[k],
                       0,
                       k == m.kind,
                       () -> {
                         if (k == m.kind) return;
-                        m.kind = k;
-                        m.annual = k != 2;
-                        m.unknown = false;
+                        if (m.unknown) m.date = LocalDate.now();
+                        if (original == null
+                            && k == 3
+                            && m.leads.size() == 1
+                            && m.leads.contains(0)) m.leads.add(3);
+                        m.type(k);
                         run();
                       });
-              a.pad(chip, 3, 4);
-              chip.setMinHeight(a.d(46));
-              if (choices.getOrientation() == LinearLayout.VERTICAL) {
-                choices.addView(chip, a.lp(-1, -2));
-              } else {
-                a.fit(chip, 10, 14);
-                choices.addView(chip, new LinearLayout.LayoutParams(0, a.d(46), k == 1 ? 1.3f : 1));
-              }
-              if (k < 2) a.gap(choices, 4);
+              chip.setSelected(k == m.kind);
+              a.pad(chip, 4, 5);
+              a.fit(chip, 11, 14);
+              chip.setMinHeight(a.d(44));
+              line.addView(chip, new LinearLayout.LayoutParams(0, a.d(44), 1));
+            }
+            if (m.kind == 3) {
+              a.gap(options, 9);
+              options.addView(cost);
+              if (m.paused)
+                a.note(options, "Tracking is paused. Resume it from the subscription details.");
             }
             a.tintedRow(
                 options,
                 icon(m),
                 color(m),
-                "Date",
+                m.kind == 3 ? "Renewal date" : "Date",
                 origin(m),
                 () -> {
                   DatePickerDialog picker =
@@ -478,18 +548,32 @@ final class DatesUI {
                   }
                   picker.show();
                 });
-            if (m.kind == 2)
-              a.selectable(
+            if (m.kind >= 2) {
+              a.row(
                   options,
-                  "Repeat every year",
-                  null,
-                  a.accent,
-                  m.annual,
-                  b -> {
-                    m.annual = b;
-                    run();
+                  R.drawable.i_refresh_cw,
+                  "Repeat",
+                  m.schedule(),
+                  () -> {
+                    int start = m.kind == 3 ? 1 : 0;
+                    String[] list =
+                        Arrays.copyOfRange(Milestone.SCHEDULES, start, Milestone.SCHEDULES.length);
+                    int[] ids = new int[list.length];
+                    for (int i = 0; i < ids.length; i++)
+                      ids[i] =
+                          i + start == m.frequency()
+                              ? R.drawable.i_circle_check
+                              : R.drawable.i_circle;
+                    a.picker(
+                        "Repeat",
+                        list,
+                        ids,
+                        i -> {
+                          m.frequency(i + start);
+                          run();
+                        });
                   });
-            else
+            } else
               a.selectable(
                   options,
                   "Year unknown",
@@ -500,6 +584,7 @@ final class DatesUI {
                     m.unknown = b;
                     run();
                   });
+            if (m.paused) return;
             a.line(options);
             a.row(
                 options, R.drawable.i_bell, "Reminders", intervals(m), () -> chooseAlerts(m, this));
@@ -541,6 +626,7 @@ final class DatesUI {
             true,
             () -> {
               m.name = a.val(name);
+              m.price = m.kind == 3 ? a.val(cost) : "";
               m.group = a.val(groupName);
               m.notes = a.val(notes);
               if (m.name.isEmpty()) {
@@ -556,7 +642,8 @@ final class DatesUI {
               Alarm.save();
               PlannerAlarm.dates(a, false);
               reset();
-              if (m.days(LocalDate.now()) < 0) filter = 4;
+              if (m.days(LocalDate.now()) < 0) filter = 5;
+              else if (m.kind == 3) filter = 4;
               a.close();
               a.go(6);
               if (m.alerts() && !Alarm.enabled(a)) a.allow();

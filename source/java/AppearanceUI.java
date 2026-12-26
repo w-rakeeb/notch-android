@@ -29,7 +29,11 @@ final class AppearanceUI {
     r.setMinimumHeight(a.d(a.solid ? 52 : 56));
     parent.addView(r, a.lp(-1, -2));
     ImageView symbol = new ImageView(a);
-    symbol.setImageDrawable(a.icon(icon, color, 21));
+    symbol.setImageDrawable(
+        a.icon(
+            icon,
+            a.inks.original || icon == R.drawable.i_palette ? color : a.inks.glyph(icon),
+            21));
     r.addView(symbol, a.lp(a.d(22), a.d(22)));
     a.gap(r, 12);
     TextView value = a.txt(current, 14, a.sub, false), label = a.txt(title, 16, a.ink, true);
@@ -101,12 +105,77 @@ final class AppearanceUI {
     a.gap(c, 6);
     option(
         c,
+        R.drawable.i_palette,
+        a.inks.inbox,
+        "Icon colors",
+        IconColors.TITLES[a.inks.pack],
+        this::packs);
+    option(
+        c,
         R.drawable.i_layout_grid,
         a.tones.reminder,
         "App icon",
         a.iconNames[a.currentIcon()],
         a::pickIcon);
     option(c, R.drawable.i_type, a.tones.done, "Typeface", FONTS[a.font], this::fonts);
+  }
+
+  private void sample(LinearLayout group, IconColors pack, int id, int color) {
+    if (group.getChildCount() > 0) a.gap(group, 7);
+    ImageView glyph = new ImageView(a);
+    glyph.setImageDrawable(a.packIcon(id, color, 19, pack));
+    glyph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    group.addView(glyph, a.lp(a.d(19), a.d(19)));
+  }
+
+  void packs() {
+    LinearLayout panel = a.panel("Icon colors");
+    for (int k : IconColors.ORDER) {
+      IconColors colors = new IconColors(a.tones, a.dark, a.accent, k);
+      boolean active = k == a.inks.pack;
+      LinearLayout row = a.box(true);
+      a.pad(row, 10, 11);
+      row.setMinimumHeight(a.d(52));
+      a.touch(
+          row,
+          active ? a.lift : 0,
+          13,
+          () -> {
+            a.close();
+            if (k == a.inks.pack) return;
+            a.pref.edit().putString(IconColors.PREF, IconColors.key(k)).apply();
+            a.palette();
+            a.render(false);
+            a.root.announceForAccessibility(IconColors.TITLES[k] + " icon colors");
+          });
+      row.setSelected(active);
+      String caption =
+          k == IconColors.PRISM && !a.solid ? "Two-tone with Solid" : IconColors.NOTES[k];
+      row.setContentDescription(IconColors.TITLES[k] + ", " + caption);
+      LinearLayout text = a.box(false);
+      row.addView(text, a.wt());
+      text.addView(a.txt(IconColors.TITLES[k], 16, a.ink, true));
+      a.gap(text, 3);
+      text.addView(a.txt(caption, 12, a.sub, false));
+      LinearLayout group = a.box(true);
+      sample(group, colors, R.drawable.i_inbox, colors.inbox);
+      sample(group, colors, R.drawable.i_lightbulb, colors.idea);
+      sample(group, colors, R.drawable.i_file_text, colors.note);
+      sample(group, colors, R.drawable.i_bell, colors.reminder);
+      if (a.roomyText()) {
+        a.gap(text, 7);
+        text.addView(group);
+      } else {
+        a.gap(row, 5);
+        row.addView(group);
+      }
+      a.gap(row, 8);
+      ImageView check = new ImageView(a);
+      if (active) check.setImageDrawable(a.icon(R.drawable.i_check, a.ink, 19));
+      row.addView(check, a.lp(a.d(19), a.d(19)));
+      panel.addView(row, a.lp(-1, -2));
+    }
+    a.show();
   }
 
   void fonts() {
@@ -161,7 +230,13 @@ final class AppearanceUI {
             ? R.drawable.i_list_filter
             : key.equals("background") ? R.drawable.i_cloud : R.drawable.i_refresh_cw;
     ImageView symbol = new ImageView(a);
-    symbol.setImageDrawable(a.icon(icon, key.equals("dueSort") ? a.tones.note : a.tones.inbox, 21));
+    symbol.setImageDrawable(
+        a.icon(
+            icon,
+            a.inks.original
+                ? (key.equals("dueSort") ? a.tones.note : a.tones.inbox)
+                : a.inks.glyph(icon),
+            21));
     r.addView(symbol, a.lp(a.d(22), a.d(22)));
     a.gap(r, 12);
     LinearLayout texts = a.box(false);

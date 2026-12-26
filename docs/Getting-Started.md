@@ -9,6 +9,12 @@
 3. Tap a title to edit. Use the bell to pick a date and time. Enable notifications and Alarms & reminders. Run the [30-second check](Reminders.md) before relying on a new phone.
 4. Tap the circle beside a task to complete it. Find it in Done if you need to reopen it.
 
+## Organize and plan
+
+- [File tasks in a subcategory](Features.md#subcategories) inside a project.
+- [Track a renewal](Features.md#subscriptions) or add a repeating event under Dates.
+- [Change icon colors](Features.md#icon-colors) to use a different pack.
+
 ## Update or move phones
 
 Use **Settings → Check for updates**. Install official releases over your current official copy to keep data. A self-signed build uses a different certificate. [Build and test it separately](Building.md).

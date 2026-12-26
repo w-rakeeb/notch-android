@@ -53,7 +53,7 @@ final class FocusUI {
   }
 
   int color() {
-    return f.rest() ? a.tones.done : f.watch() ? a.tones.note : a.tones.selected;
+    return f.rest() ? a.inks.done : f.watch() && a.inks.original ? a.tones.note : a.inks.focus;
   }
 
   final class Ring extends View {
@@ -134,7 +134,7 @@ final class FocusUI {
     a.gap(page, 14);
     TextView link = a.txt(f.label.isEmpty() ? "Choose a task" : f.label, 15, a.ink, true);
     a.limit(link, 1);
-    a.glyph(link, R.drawable.i_list_checks, a.tones.inbox, 18);
+    a.glyph(link, R.drawable.i_list_checks, a.inks.inbox, 18);
     a.pad(link, 10, 11);
     link.setMinHeight(a.d(44));
     a.touch(link, 0, 12, this::tasks);
@@ -336,7 +336,12 @@ final class FocusUI {
       a.pad(parent, 3, 16);
       l.addView(parent);
       parent.addView(a.txt(names[i], 15, a.ink, true), a.wt());
-      TextView text = a.txt(values[i] + (i == 3 ? " rounds" : " min"), 15, a.tones.selected, true);
+      TextView text =
+          a.txt(
+              values[i] + (i == 3 ? " rounds" : " min"),
+              15,
+              a.inks.original ? a.tones.selected : a.inks.focus,
+              true);
       parent.addView(text);
       a.line(l);
 

@@ -29,7 +29,10 @@ final class Sharing {
       Task t = original.copy();
       t.id = Book.id();
       t.pin = false;
-      if (!details) t.body = "";
+      if (!details) {
+        t.body = "";
+        t.category = "";
+      }
       if (!reminders || t.due <= now || t.done) t.due = 0;
       t.created = now;
       t.edit = now;

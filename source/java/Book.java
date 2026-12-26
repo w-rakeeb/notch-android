@@ -10,7 +10,7 @@ final class Book {
   }
 
   static class Task {
-    String id = id(), title = "", body = "", type = "Task";
+    String id = id(), title = "", body = "", category = "", type = "Task";
     boolean done, pin, gone;
     long due, edit, created = System.currentTimeMillis();
 
@@ -20,6 +20,8 @@ final class Book {
       id = UUID.fromString(o.getString("id")).toString();
       title = o.getString("title");
       body = o.getString("body");
+      category = o.optString("category", "").trim();
+      if (!category.isEmpty()) validCategory(category);
       type = o.getString("type");
       done = o.getBoolean("done");
       pin = o.getBoolean("pin");
@@ -43,7 +45,7 @@ final class Book {
     }
 
     void erase() {
-      title = body = "";
+      title = body = category = "";
       due = 0;
       pin = done = false;
       gone = true;
@@ -53,6 +55,7 @@ final class Book {
     JSONObject json() throws JSONException {
       return new JSONObject()
           .put("id", id)
+          .put("category", category.isEmpty() ? null : category)
           .put("title", title)
           .put("body", body)
           .put("type", type)
@@ -73,10 +76,58 @@ final class Book {
     }
   }
 
+  static void validCategory(String title) throws JSONException {
+    if (title.trim().isEmpty()
+        || title.length() > 40
+        || title.indexOf('\n') >= 0
+        || title.indexOf('\r') >= 0) throw new JSONException("Invalid subcategory");
+  }
+
   static class Project {
     String id = id(), name, code = "";
     int color;
     TreeMap<String, Task> entries = new TreeMap<>();
+
+    // Positive stamps keep empty subcategories visible. Negative stamps propagate removals
+    // when two devices merge. Entries carry their own label for moves and individual copies.
+    private final TreeMap<String, Long> labels = new TreeMap<>();
+
+    SortedSet<String> categories() {
+      TreeSet<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+      for (Map.Entry<String, Long> e : labels.entrySet())
+        if (e.getValue() > 0) names.add(e.getKey());
+      for (Task t : entries.values()) if (!t.gone && !t.category.isEmpty()) names.add(t.category);
+      return names;
+    }
+
+    private void mark(String name, boolean live) {
+      long stamp =
+          Math.max(System.currentTimeMillis(), Math.abs(labels.getOrDefault(name, 0L)) + 1);
+      labels.put(name, live ? stamp : -stamp);
+    }
+
+    boolean changeCategory(String old, String name) {
+      name = name.trim();
+      if (old.equals(name)
+          || name.length() > 40
+          || (name.isEmpty() && old.isEmpty())
+          || name.contains("\n")
+          || name.contains("\r")
+          || (!old.equalsIgnoreCase(name) && categories().contains(name))) return false;
+      if (!old.isEmpty()) {
+        if (!categories().contains(old)) return false;
+        for (String key : new ArrayList<>(labels.keySet()))
+          if (key.equalsIgnoreCase(old)) mark(key, false);
+        if (!labels.containsKey(old)) mark(old, false);
+        for (Task t : entries.values())
+          if (!t.gone && t.category.equalsIgnoreCase(old)) {
+            t.category = name;
+            t.touch();
+          }
+      }
+      if (!name.isEmpty()) mark(name, true);
+      return true;
+    }
 
     Project(String n, int c) {
       name = n;
@@ -89,6 +140,17 @@ final class Book {
       color = o.getInt("color");
       if (color < 0 || color >= 6 || name.trim().isEmpty() || name.length() > 60)
         throw new JSONException("Invalid project");
+      JSONArray groups = o.optJSONArray("categories");
+      if (groups != null)
+        for (int i = 0; i < groups.length(); i++) {
+          JSONObject value = groups.getJSONObject(i);
+          String key = value.getString("name");
+          validCategory(key);
+          long stamp = value.getLong("stamp");
+          if (stamp == 0 || stamp < -32503680000000L || stamp > 32503680000000L)
+            throw new JSONException("Invalid category timestamp");
+          labels.put(key, stamp);
+        }
       JSONArray a = o.getJSONArray("entries");
       for (int i = 0; i < a.length(); i++) {
         Task t = new Task(a.getJSONObject(i));
@@ -99,12 +161,28 @@ final class Book {
     JSONObject json() throws JSONException {
       JSONArray a = new JSONArray();
       for (Task t : entries.values()) a.put(t.json());
-      return new JSONObject().put("id", id).put("name", name).put("color", color).put("entries", a);
+      JSONArray groups = new JSONArray();
+      for (Map.Entry<String, Long> item : labels.entrySet())
+        groups.put(new JSONObject().put("name", item.getKey()).put("stamp", item.getValue()));
+      return new JSONObject()
+          .put("id", id)
+          .put("name", name)
+          .put("color", color)
+          .put("entries", a)
+          .put("categories", groups.length() == 0 ? null : groups);
     }
 
     int merge(Project other) throws JSONException {
       if (!id.equals(other.id)) throw new JSONException("Different projects");
       int n = 0;
+      for (Map.Entry<String, Long> e : other.labels.entrySet()) {
+        long current = labels.getOrDefault(e.getKey(), 0L), next = e.getValue();
+        if (Math.abs(next) > Math.abs(current)
+            || Math.abs(next) == Math.abs(current) && next < current) {
+          labels.put(e.getKey(), next);
+          n++;
+        }
+      }
       for (Task t : other.entries.values()) {
         Task old = entries.get(t.id);
         if (old == null
@@ -183,6 +261,7 @@ final class Book {
       Project copy =
           new Project(
               old.name.substring(0, Math.min(49, old.name.length())) + " (copy)", old.color);
+      for (String name : old.categories()) copy.mark(name, true);
       for (Task entry : old.entries.values())
         if (!entry.gone) {
           Task task = entry.copy();
@@ -191,7 +270,8 @@ final class Book {
           copy.entries.put(task.id, task);
           n++;
         }
-      if (!copy.entries.isEmpty() || old != src.inbox()) projects.add(copy);
+      if (!copy.entries.isEmpty() || !copy.labels.isEmpty() || old != src.inbox())
+        projects.add(copy);
     }
     return n;
   }
@@ -203,6 +283,15 @@ final class Book {
         JSONObject j = p.json();
         if (local) j.put("code", p.code);
         else {
+          if (j.has("categories")) {
+            JSONArray cats = new JSONArray();
+            for (String name : p.categories())
+              cats.put(
+                  new JSONObject()
+                      .put("name", name)
+                      .put("stamp", Math.max(1, p.labels.getOrDefault(name, 1L))));
+            j.put("categories", cats);
+          }
           JSONArray live = new JSONArray();
           for (Task t : p.entries.values()) if (!t.gone) live.put(t.json());
           j.put("entries", live);

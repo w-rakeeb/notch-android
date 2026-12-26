@@ -203,7 +203,7 @@ final class PlannerAlarm {
                   .setSmallIcon(R.drawable.i_calendar_days)
                   .setContentTitle(m.name)
                   .setContentText(
-                      Milestone.TYPES[m.kind]
+                      (m.kind == Milestone.SUBSCRIPTION ? "Renews" : Milestone.TYPES[m.kind])
                           + " · "
                           + (date.equals(LocalDate.now(zone))
                               ? "Today"
