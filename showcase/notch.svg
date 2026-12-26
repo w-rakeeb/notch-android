@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46"><rect width="46" height="46" rx="10" fill="#ffac80"/><path fill="#18191c" fill-rule="evenodd" transform="translate(-32 -31.5)" d="M32.5 42 Q32.5 32 42.5 32 H67.5 Q77.5 32 77.5 42 V62 H68 Q61.5 62 61.5 68.5 V77 H42.5 Q32.5 77 32.5 67 Z M65 76.5 V69 Q65 65.5 68.5 65.5 H77 Z M41.38 54.62 L48.88 62.12 A3 3 0 0 0 53.12 62.12 L68.12 47.12 A3 3 0 0 0 63.88 42.88 L51 55.76 L45.62 50.38 A3 3 0 0 0 41.38 54.62 Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Notch">
+<title>Notch</title>
+<g transform="translate(0 0) scale(3.55555556)">
+ <rect width="72" height="72" rx="18" fill="#19191D"/>
+ <rect x=".5" y=".5" width="71" height="71" rx="17.5" fill="none" stroke="#ffffff" stroke-opacity=".155"/>
+ <path transform="translate(-19 -18.5)" fill="#F5F5F5" fill-rule="evenodd" d="M32.5 42 Q32.5 32 42.5 32 H67.5 Q77.5 32 77.5 42 V62 H68 Q61.5 62 61.5 68.5 V77 H42.5 Q32.5 77 32.5 67 Z M65 76.5 V69 Q65 65.5 68.5 65.5 H77 Z M41.38 54.62 L48.88 62.12 A3 3 0 0 0 53.12 62.12 L68.12 47.12 A3 3 0 0 0 63.88 42.88 L51 55.76 L45.62 50.38 A3 3 0 0 0 41.38 54.62 Z"/>
+</g>
+</svg>

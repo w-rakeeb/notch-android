@@ -3,6 +3,7 @@
 | Start here | Learn how to |
 | --- | --- |
 | [Getting started](Getting-Started.md) | Install, write a first task, update or move devices |
+| [Screenshots](Screenshots.md) | See Solid in Graphite at full resolution |
 | [Features](Features.md) | Organize projects, time work and remember dates |
 | [Reminders](Reminders.md) | Choose a delivery mode and run a timing test |
 | [Sharing](Sharing.md) | Invite a partner and understand sync limits |
