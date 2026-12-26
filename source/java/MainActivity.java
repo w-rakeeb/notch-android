@@ -114,6 +114,28 @@ public class MainActivity extends Activity {
     return t;
   }
 
+  boolean roomyText() {
+    Configuration config = getResources().getConfiguration();
+    return config.fontScale >= 1.24f || config.screenWidthDp < 345;
+  }
+
+  // Only shrink bounded, single-line controls. Body text keeps the user's scale.
+  void fit(TextView view, int minDp, int maxSp) {
+    view.setMaxLines(1);
+    view.setHorizontallyScrolling(false);
+    int maxPx =
+        Math.round(
+            android.util.TypedValue.applyDimension(
+                android.util.TypedValue.COMPLEX_UNIT_SP,
+                maxSp,
+                getResources().getDisplayMetrics()));
+    view.setAutoSizeTextTypeUniformWithConfiguration(
+        d(minDp),
+        Math.max(d(minDp) + 1, maxPx),
+        Math.max(1, d(.5f)),
+        android.util.TypedValue.COMPLEX_UNIT_PX);
+  }
+
   void limit(TextView t, int lines) {
     t.setMaxLines(lines);
     t.setEllipsize(TextUtils.TruncateAt.END);
@@ -134,9 +156,10 @@ public class MainActivity extends Activity {
   TextView tool(int id, String label, int color, Runnable run) {
     TextView v = txt("", 1, color, false);
     v.setContentDescription(label);
+    v.setTooltipText(label);
     v.setGravity(Gravity.CENTER);
     v.setMinHeight(d(48));
-    v.setMinWidth(d(46));
+    v.setMinWidth(d(48));
     glyph(v, id, color, 22);
     v.setCompoundDrawablePadding(0);
     pad(v, 11, 10);
@@ -160,6 +183,7 @@ public class MainActivity extends Activity {
     b.setMinHeight(d(37));
     b.setGravity(Gravity.CENTER);
     pad(b, 10, 9);
+    b.setSelected(active);
     touch(b, active ? accent : lift, 22, run);
     return b;
   }
@@ -259,8 +283,34 @@ public class MainActivity extends Activity {
     l.addView(t);
   }
 
+  private static final int[][] DIALOG_THEMES = {
+    {
+      R.style.NotchDark0,
+      R.style.NotchDark1,
+      R.style.NotchDark2,
+      R.style.NotchDark3,
+      R.style.NotchDark4,
+      R.style.NotchDark5,
+      R.style.NotchDark6
+    },
+    {
+      R.style.NotchLight0,
+      R.style.NotchLight1,
+      R.style.NotchLight2,
+      R.style.NotchLight3,
+      R.style.NotchLight4,
+      R.style.NotchLight5,
+      R.style.NotchLight6
+    }
+  };
+
+  int dialogTheme() {
+    return DIALOG_THEMES[dark ? 0 : 1][hue];
+  }
+
   EditText field(String hint, String s, int max, boolean multi) {
-    EditText e = new EditText(this);
+    EditText e = new EditText(new ContextThemeWrapper(this, dialogTheme()));
+    e.setHighlightColor(mix(lift, accent, .32f));
     e.setBackground(shape(lift, 16));
     e.setHint(hint);
     e.setText(s);
@@ -364,6 +414,10 @@ public class MainActivity extends Activity {
 
   void show() {
     sheet.show();
+    sizeSheet();
+  }
+
+  void sizeSheet() {
     sheet
         .getWindow()
         .setLayout(Math.min(d(580), getResources().getDisplayMetrics().widthPixels - d(12)), H);
@@ -412,6 +466,9 @@ public class MainActivity extends Activity {
       hue = 6;
       pref.edit().putInt("theme", 0).putInt("accent", 6).apply();
     }
+    theme = IconPalette.index(theme, AppearanceUI.THEMES.length);
+    hue = IconPalette.index(hue, accents.length);
+    font = IconPalette.index(font, AppearanceUI.FONTS.length);
     dark = theme == 0 || theme == 2 && (getResources().getConfiguration().uiMode & 48) == 32;
     tones = new IconPalette(dark, solid, hue == 6);
     bg = tones.bg;
@@ -543,6 +600,11 @@ public class MainActivity extends Activity {
     setContentView(root);
     motion = new PageMotion(root);
     if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+    // The first insets pass can precede measurement, especially in split screen.
+    root.addOnLayoutChangeListener(
+        (v, l, t, r, bottom, oldL, oldT, oldR, oldB) -> {
+          if (r - l != oldR - oldL) v.requestApplyInsets();
+        });
     root.setOnApplyWindowInsetsListener(
         (v, i) -> {
           if (Build.VERSION.SDK_INT >= 30) {
@@ -553,6 +615,9 @@ public class MainActivity extends Activity {
                         | WindowInsets.Type.ime());
             int side = Math.max(Math.max(a.left, a.right), (v.getWidth() - d(680)) / 2);
             v.setPadding(side, a.top, side, a.bottom);
+          } else {
+            int side = Math.max(0, (v.getWidth() - d(680)) / 2);
+            v.setPadding(side, 0, side, 0);
           }
           return i;
         });
@@ -632,7 +697,7 @@ public class MainActivity extends Activity {
         public void run() {
           if (!visible) return;
           if (datesUI.shown == null) datesUI.shown = LocalDate.now();
-          if ((tab == 6 || tab == 2 || tab == 5) && !LocalDate.now().equals(datesUI.shown)) {
+          if (!LocalDate.now().equals(datesUI.shown)) {
             datesUI.shown = LocalDate.now();
             render(false);
           }
@@ -669,6 +734,7 @@ public class MainActivity extends Activity {
     super.onConfigurationChanged(c);
     palette();
     root.requestApplyInsets();
+    if (sheet != null && sheet.isShowing()) sizeSheet();
     render(false);
   }
 
@@ -749,7 +815,9 @@ public class MainActivity extends Activity {
 
   void solidNav(LinearLayout all) {
     LinearLayout bar = box(true);
-    bar.setPadding(d(12), d(5), d(12), d(8));
+    int width = getResources().getConfiguration().screenWidthDp;
+    int edgeInset = d(width < 350 ? 7 : 12);
+    bar.setPadding(edgeInset, d(5), edgeInset, d(8));
     all.addView(bar);
     nav = box(true);
     nav.setBackground(shape(surface, solid ? 14 : 28));
@@ -763,20 +831,16 @@ public class MainActivity extends Activity {
       R.drawable.i_bell,
       R.drawable.i_calendar_days
     };
-    String[] names = {
-      "Home",
-      "Projects",
-      "Focus",
-      getResources().getConfiguration().screenWidthDp < 350 ? "Next" : "Upcoming",
-      "Dates"
-    };
+    String[] names = {"Home", "Projects", "Focus", width < 350 ? "Next" : "Upcoming", "Dates"};
     for (int i = 0; i < targets.length; i++) {
       int k = targets[i];
       boolean active = k == tab;
       int tint = tones.destination(k);
       LinearLayout v = box(false);
       v.setGravity(Gravity.CENTER);
-      v.setContentDescription(names[i]);
+      String destination = k == 2 ? "Upcoming" : names[i];
+      v.setContentDescription(destination);
+      v.setTooltipText(destination);
       v.setSelected(active);
       ImageView glyph = new ImageView(this);
       glyph.setImageDrawable(icon(ids[i], active ? tint : sub, 19));
@@ -784,10 +848,8 @@ public class MainActivity extends Activity {
       gap(v, 2);
       TextView caption = txt(names[i], 11, active ? tint : sub, true);
       caption.setGravity(Gravity.CENTER);
-      caption.setSingleLine();
-      caption.setAutoSizeTextTypeUniformWithConfiguration(
-          9, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-      v.addView(caption, lp(W, d(15)));
+      fit(caption, 9, 11);
+      v.addView(caption, lp(W, d(17)));
       touch(
           v,
           active ? mix(surface, tint, dark ? .14f : .075f) : 0,
@@ -798,7 +860,7 @@ public class MainActivity extends Activity {
           });
       nav.addView(v, new LinearLayout.LayoutParams(0, d(48), 1));
     }
-    gap(bar, 8);
+    gap(bar, width < 350 ? 5 : 8);
     ImageView plus = new ImageView(this);
     plus.setImageDrawable(icon(tab == 5 ? R.drawable.i_clock_3 : R.drawable.i_plus, on, 25));
     plus.setScaleType(ImageView.ScaleType.CENTER);
@@ -806,6 +868,7 @@ public class MainActivity extends Activity {
         tab == 6
             ? "New date"
             : tab == 5 ? "Focus history" : directory() ? "New project" : "New entry");
+    plus.setTooltipText(plus.getContentDescription());
     touch(plus, accent, solid ? 14 : 26, this::addHere);
     bar.addView(plus, lp(d(54), d(54)));
   }
@@ -837,8 +900,14 @@ public class MainActivity extends Activity {
             ink,
             true);
     if (!folder()) glyph(left, R.drawable.i_calendar_days, tones.inbox, 16);
-    limit(left, 1);
+    limit(left, roomyText() ? 2 : 1);
     line.addView(left, wt());
+    if (roomyText() && !folder() && done > 0) {
+      LinearLayout counts = box(true);
+      gap(page, 4);
+      page.addView(counts);
+      line = counts;
+    }
     TextView count = txt(folder() ? done + " done" : n + " open", 13, sub, true);
     line.addView(count);
     if (!folder() && done > 0) {
@@ -866,7 +935,8 @@ public class MainActivity extends Activity {
       name.setSingleLine();
       name.setGravity(Gravity.CENTER);
       pad(name, 7, 0);
-      item.addView(name, lp(W, d(40)));
+      name.setMinHeight(d(42));
+      item.addView(name, lp(W, H));
       View indicator = new View(this);
       indicator.setBackground(shape(active ? accent : 0, 2));
       item.addView(indicator, lp(W, d(3)));
@@ -949,12 +1019,21 @@ public class MainActivity extends Activity {
     root.setBackgroundColor(bg);
     getWindow().setStatusBarColor(bg);
     getWindow().setNavigationBarColor(bg);
-    getWindow()
-        .getDecorView()
-        .setSystemUiVisibility(
-            dark
-                ? 0
-                : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    if (Build.VERSION.SDK_INT >= 30) {
+      WindowInsetsController bars = getWindow().getInsetsController();
+      int light =
+          WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+              | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+      if (bars != null) bars.setSystemBarsAppearance(dark ? 0 : light, light);
+    } else {
+      getWindow()
+          .getDecorView()
+          .setSystemUiVisibility(
+              dark
+                  ? 0
+                  : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                      | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    }
     LinearLayout all = box(false);
     LinearLayout top = box(true);
     top.setPadding(d(solid ? 14 : 17), d(solid ? 3 : 8), d(7), d(solid ? 3 : 6));
@@ -967,7 +1046,7 @@ public class MainActivity extends Activity {
             : new String[] {"", "Projects", "Upcoming", "Settings", "Search", "Focus", "Dates"}
                 [tab];
     TextView label = folder() ? txt("Projects", 16, sub, true) : title(head, solid ? 27 : 29);
-    limit(label, 1);
+    fit(label, 15, folder() ? 16 : solid ? 27 : 29);
     if (folder()) touch(label, 0, 8, this::back);
     top.addView(label, wt());
     if (tab < 3) {
@@ -1039,7 +1118,7 @@ public class MainActivity extends Activity {
     if (tab == 0 || folder()) {
       int n = 0;
       for (Project p : book.projects) if (project.isEmpty() || p.id.equals(project)) n += p.count();
-      if (solid || folder()) summaryBar(n);
+      if (solid || folder() || roomyText()) summaryBar(n);
       else {
         FrameLayout hero = new FrameLayout(this);
         hero.setBackground(shape(surface, 25));
@@ -1066,9 +1145,7 @@ public class MainActivity extends Activity {
         gap(inner, 5);
         TextView big = txt(n == 0 ? "All clear" : n + " open", 35, Color.WHITE, false);
         big.setTypeface(serif);
-        big.setSingleLine(true);
-        big.setAutoSizeTextTypeUniformWithConfiguration(
-            18, 35, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        fit(big, 18, 35);
         inner.addView(big);
         gap(inner, 5);
         TextView context =
@@ -1146,8 +1223,14 @@ public class MainActivity extends Activity {
       LinearLayout calendar = card(page);
       gap(calendar, 9);
       LinearLayout month = box(true);
-      month.addView(
-          title(LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM yyyy")), 20), wt());
+      TextView monthLabel =
+          title(
+              LocalDate.now()
+                  .format(DateTimeFormatter.ofPattern(roomyText() ? "MMM yyyy" : "MMMM yyyy")),
+              20);
+      fit(monthLabel, 14, 20);
+      month.addView(monthLabel, wt());
+      gap(month, 6);
       month.addView(
           pill(
               "All dates",
@@ -1175,12 +1258,25 @@ public class MainActivity extends Activity {
             if (!t.done && !t.gone && t.due > 0 && onDay(t, date)) count++;
         for (Milestone event : book.dates.values())
           if (event.next(LocalDate.now()).equals(date)) count++;
-        col.addView(
-            txt(date.format(DateTimeFormatter.ofPattern("EEE")), 11, chosen ? on : sub, false),
-            lp(H, H));
-        gap(col, 6);
-        col.addView(
-            txt("" + date.getDayOfMonth(), 17, chosen ? on : today ? accent : ink, true), lp(H, H));
+        col.setContentDescription(
+            date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d"))
+                + (count > 0 ? ", " + count + (count == 1 ? " item" : " items") : ""));
+        col.setSelected(chosen);
+        TextView week =
+            txt(
+                date.format(DateTimeFormatter.ofPattern(roomyText() ? "EEEEE" : "EEE")),
+                11,
+                chosen ? on : sub,
+                false);
+        week.setGravity(Gravity.CENTER);
+        fit(week, 9, 11);
+        col.addView(week, lp(W, d(18)));
+        gap(col, 4);
+        TextView number =
+            txt("" + date.getDayOfMonth(), 17, chosen ? on : today ? accent : ink, true);
+        number.setGravity(Gravity.CENTER);
+        fit(number, 12, 17);
+        col.addView(number, lp(W, d(25)));
         gap(col, 6);
         View dot = new View(this);
         dot.setBackground(shape(count == 0 ? 0 : chosen ? on : accent, 4));
@@ -1469,13 +1565,17 @@ public class MainActivity extends Activity {
     for (Task t : items) by.get(owners.get(t)).add(t);
     LinearLayout titleRow = box(true);
     list.addView(titleRow);
-    titleRow.addView(title("Projects", 19), wt());
+    TextView projectsLabel = title("Projects", 19);
+    fit(projectsLabel, 15, 19);
+    titleRow.addView(projectsLabel, wt());
+    gap(titleRow, 8);
     boolean any = false;
     for (Project p : book.projects)
       if (!by.get(p).isEmpty() && !pref.getBoolean("fold." + p.id, false)) any = true;
     boolean[] opened = {any};
     TextView all = txt(any ? "Collapse all" : "Expand all", 13, accent, true);
     pad(all, 6, 10);
+    all.setMinHeight(d(45));
     touch(
         all,
         0,
@@ -1616,7 +1716,7 @@ public class MainActivity extends Activity {
     LinearLayout info = box(false);
     c.addView(info, wt());
     TextView label = txt(t.title, small ? 15 : 17, t.done ? sub : ink, true);
-    limit(label, small ? 1 : 2);
+    limit(label, small && !roomyText() ? 1 : 2);
     if (t.done) label.setPaintFlags(label.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
     info.addView(label);
     if (!t.body.isEmpty() && !small) {
@@ -1631,8 +1731,8 @@ public class MainActivity extends Activity {
       String meta = grouped || folder() ? "" : p.name;
       if (timed) meta += (grouped || folder() ? "" : "   /   ") + date(t.due);
       TextView mt =
-          txt(meta, 12, timed && t.due < System.currentTimeMillis() ? colors[4] : sub, false);
-      limit(mt, small ? 1 : 2);
+          txt(meta, 12, timed && t.due < System.currentTimeMillis() ? tones.warning : sub, false);
+      limit(mt, small && !roomyText() ? 1 : 2);
       info.addView(mt);
     }
     c.addView(
@@ -1806,7 +1906,7 @@ public class MainActivity extends Activity {
                       index -> {
                         if (index == book.projects.size()) {
                           EditText input = field("Project name", "", 60, false);
-                          new AlertDialog.Builder(MainActivity.this)
+                          new AlertDialog.Builder(MainActivity.this, dialogTheme())
                               .setTitle("New project")
                               .setView(input)
                               .setNegativeButton("Cancel", null)
@@ -2005,9 +2105,11 @@ public class MainActivity extends Activity {
           if (i == 4) {
             new DatePickerDialog(
                     this,
+                    dialogTheme(),
                     (dp, y, m, day) ->
                         new TimePickerDialog(
                                 this,
+                                dialogTheme(),
                                 (tp, h, min) -> {
                                   long time =
                                       LocalDateTime.of(y, m + 1, day, h, min)
@@ -2858,7 +2960,8 @@ public class MainActivity extends Activity {
       gap(tile, 7);
       TextView caption = txt(iconNames[i], 12, i == selected ? on : ink, true);
       caption.setGravity(Gravity.CENTER);
-      tile.addView(caption);
+      fit(caption, 10, 12);
+      tile.addView(caption, lp(W, d(roomyText() ? 26 : 18)));
       tile.setContentDescription(iconNames[i] + (i == selected ? ", selected" : ""));
       tile.setSelected(i == selected);
       touch(

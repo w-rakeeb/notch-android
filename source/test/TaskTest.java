@@ -141,7 +141,13 @@ public class TaskTest {
     }
     System.out.println(
         "PASS release link, malformed tags, foreign redirect and prerelease rejection");
-    assert Sync.newer("v1.4.4")
+    assert IconPalette.index(-1, 7) == 0;
+    assert IconPalette.index(6, 7) == 6;
+    assert IconPalette.index(7, 7) == 0;
+    IconPalette colors = new IconPalette(false);
+    assert colors.project(false, Integer.MAX_VALUE) == colors.folders[0];
+    assert Sync.newer("v1.4.5")
+        && !Sync.newer("v1.4.4")
         && !Sync.newer("v1.4.3")
         && !Sync.newer("v1.4.2")
         && !Sync.newer("v1.4.1")

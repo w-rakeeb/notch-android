@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Android reads the accent from the dialog context when it creates native controls.
+     Keep these in IconPalette.accents order, including Graphite. -->
+<resources>
+    <style name="NotchDark0" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#ffac80</item>
+    </style>
+    <style name="NotchDark1" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#79e0be</item>
+    </style>
+    <style name="NotchDark2" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#96cfff</item>
+    </style>
+    <style name="NotchDark3" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#c3a7ff</item>
+    </style>
+    <style name="NotchDark4" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#ffa1b8</item>
+    </style>
+    <style name="NotchDark5" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#ffd576</item>
+    </style>
+    <style name="NotchDark6" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#eeeeef</item>
+    </style>
+    <style name="NotchLight0" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#a53d11</item>
+    </style>
+    <style name="NotchLight1" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#006a52</item>
+    </style>
+    <style name="NotchLight2" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#1c589a</item>
+    </style>
+    <style name="NotchLight3" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#653eb0</item>
+    </style>
+    <style name="NotchLight4" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#a32b50</item>
+    </style>
+    <style name="NotchLight5" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#795000</item>
+    </style>
+    <style name="NotchLight6" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#222327</item>
+    </style>
+</resources>

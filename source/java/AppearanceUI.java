@@ -33,8 +33,7 @@ final class AppearanceUI {
     r.addView(symbol, a.lp(a.d(22), a.d(22)));
     a.gap(r, 12);
     TextView value = a.txt(current, 14, a.sub, false), label = a.txt(title, 16, a.ink, true);
-    if (a.getResources().getConfiguration().fontScale > 1.24f
-        || a.getResources().getConfiguration().screenWidthDp < 345) {
+    if (a.roomyText()) {
       LinearLayout group = a.box(false);
       group.addView(label);
       a.gap(group, 3);
@@ -69,26 +68,25 @@ final class AppearanceUI {
         () -> a.pick("theme", "Theme", THEMES, a.theme));
     option(c, R.drawable.i_palette, a.accent, "Accent", a.accents[a.hue], a::accentSheet);
     LinearLayout strip = a.box(true);
-    HorizontalScrollView rail = new HorizontalScrollView(a);
-    rail.setFillViewport(true);
-    rail.setHorizontalScrollBarEnabled(false);
-    rail.addView(strip);
-    c.addView(rail, a.lp(-1, -2));
+    c.addView(strip, a.lp(-1, -2));
     for (int i = 0; i < a.accents.length; i++) {
       int k = i;
       boolean selected = k == a.hue;
       FrameLayout cell = new FrameLayout(a);
       cell.setContentDescription(a.accents[i]);
       cell.setSelected(selected);
+      cell.setTooltipText(a.accents[i]);
       ImageView dot = new ImageView(a);
       dot.setBackground(a.shape(a.tones.accents[i], 14));
       dot.setScaleType(ImageView.ScaleType.CENTER);
       if (selected) dot.setImageDrawable(a.icon(R.drawable.i_check, a.on, 19));
-      int size = a.d(selected ? 34 : 28);
+      int size =
+          a.d(
+              a.getResources().getConfiguration().screenWidthDp < 345
+                  ? (selected ? 30 : 24)
+                  : (selected ? 34 : 28));
       cell.addView(dot, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
-      strip.addView(cell, new LinearLayout.LayoutParams(a.d(44), a.d(48), 1));
-      if (selected)
-        cell.post(() -> rail.scrollTo(Math.max(0, cell.getRight() - rail.getWidth()), 0));
+      strip.addView(cell, new LinearLayout.LayoutParams(0, a.d(48), 1));
       a.touch(
           cell,
           0,

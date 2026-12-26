@@ -2,10 +2,10 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="showcase/notch-lockup-dark.svg"><img src="showcase/notch-lockup.svg" width="224" alt="Notch"></picture>
 </p>
 
-<p align="center">An offline Android notebook for tasks, reminders and focus timers.</p>
+<p align="center">A free Android notebook for tasks, ideas and reminders. Works offline without an account.</p>
 
 <p align="center">
-  <a href="https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="showcase/download-dark.svg"><img src="showcase/download.svg" width="157" alt="Download the signed APK"></picture></a>&nbsp;&nbsp;<a href="https://notch-android.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="showcase/tour-dark.svg"><img src="showcase/tour.svg" width="111" alt="App tour"></picture></a>
+  <a href="https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="showcase/download-dark.svg"><img src="showcase/download.svg" width="157" alt="Download the signed APK"></picture></a>&nbsp;&nbsp;<a href="https://notch-android.vercel.app/#features"><picture><source media="(prefers-color-scheme: dark)" srcset="showcase/tour-dark.svg"><img src="showcase/tour.svg" width="111" alt="App tour"></picture></a>
 </p>
 
 <p align="center">
@@ -17,17 +17,28 @@
 
 <p align="center">
   <a href="https://github.com/w-rakeeb/notch-android/releases/latest"><img alt="Latest stable release" src="https://img.shields.io/github/v/release/w-rakeeb/notch-android?label=Release&amp;style=flat&amp;labelColor=242830&amp;color=43546A"></a>
-  <a href="https://github.com/w-rakeeb/notch-android/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/w-rakeeb/notch-android/total?label=Downloads&amp;style=flat&amp;labelColor=242830&amp;color=43546A"></a>
   <a href="docs/Getting-Started.md"><img alt="Android 8 or later" src="https://img.shields.io/badge/Android-8%2B-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
-  <a href="https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.3"><img alt="APK size 855 KiB" src="https://img.shields.io/badge/APK-855%20KiB-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
+  <a href="https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.4"><img alt="APK size 855 KiB" src="https://img.shields.io/badge/APK-855%20KiB-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
   <a href="LICENSE"><img alt="GPL v3 only" src="https://img.shields.io/badge/License-GPL--3.0--only-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
+</p>
+
+<p align="center">
+  <a href="docs/Getting-Started.md">Quick start</a> &nbsp; · &nbsp;
+  <a href="docs/Screenshots.md">Screenshots</a> &nbsp; · &nbsp;
+  <a href="docs/README.md">Guides</a> &nbsp; · &nbsp;
+  <a href="CHANGELOG.md">What changed</a>
 </p>
 
 ## From inbox to project
 
-Capture a thought in **Inbox** or add it directly to a project. Tap the grid icon to choose **Cards**, **Compact** or **By project**. Tap a project heading to collapse it or hold it to open the folder.
+Save a thought in **Inbox** while it’s fresh. If you already know where it goes, open a project first. The arrow saves the entry there.
 
-[Full-size screenshots](docs/Screenshots.md) · [Quick start](docs/Getting-Started.md) · [Feature guide](docs/Features.md) · [Preview colors](https://notch-android.vercel.app/#appearance)
+| On your phone | Try this |
+| --- | --- |
+| **Capture** | Tap the icon beside the input to switch between a task, an idea and a note. You can also share text from another app. |
+| **Organize** | Tap the grid on Home for Cards, Compact or By project. Tap a heading to collapse a list. Hold it to open the folder. |
+| **Plan** | Tap the bell to set a reminder. In Upcoming, pick a day to see its tasks and dates together. |
+| **Personalize** | Choose a theme, accent and typeface in Settings. The launcher icon has its own color. [Try all 14 color previews](https://notch-android.vercel.app/#appearance). |
 
 <p align="center">
 <picture>
@@ -36,13 +47,13 @@ Capture a thought in **Inbox** or add it directly to a project. Tap the grid ico
 </picture>
 </p>
 
-## Timers and important dates
+## Focus and dates
 
-- **Focus** — Hold a task and choose **Focus on this**. Set work and break lengths or record laps with the stopwatch. History shows daily and weekly totals.
-- **Dates** — Save birthdays with or without a year. Set several alerts for the same date, up to 30 days ahead.
-- **Upcoming** — See the next seven days of tasks and events together.
+**Start a session.** Hold a task and choose **Focus on this**. The default timer starts with 25 minutes of work and a five-minute break. Tap the idle dial to change it. Use Stopwatch for open-ended work and mark laps as you go. Finishing a session leaves the task open.
 
-For a timing check, open **Settings → Reminder diagnostics** and tap **Test in 30 seconds**. Precise is the default and can show your next reminder in Android’s clock. [Compare reminder modes](docs/Reminders.md)
+**Remember a date.** Add a birthday even if you only know the month and day. For an anniversary, choose multiple alerts up to 30 days early. Check the countdown in Dates.
+
+**Test your phone.** Enable Notifications and Alarms & reminders. In **Settings → Reminder diagnostics**, tap **Test in 30 seconds** and lock your phone. Precise mode may show your next alert in Android’s clock. [Compare reminder modes](docs/Reminders.md)
 
 <p align="center">
 <picture>
@@ -51,52 +62,62 @@ For a timing check, open **Settings → Reminder diagnostics** and tap **Test in
 </picture>
 </p>
 
-## Share a project by code
+## Share a project
 
-Open **Projects → Share**. Send selected entries as a separate copy, or choose a whole project to keep editing together. Your partner taps the link icon in Projects and enters your code. Anyone with the code can edit the shared project, so send it privately.
+Open **Projects → Share**. A partner can join using the link icon in Projects.
 
-Notch syncs on open and after edits. Optional background checks run roughly every 15 minutes and Android can delay them. Use **Sync now** for time-sensitive changes. [Sharing guide](docs/Sharing.md)
+| What you want | What to share |
+| --- | --- |
+| Send a list once | Select entries and send plain text. |
+| Keep your originals separate | Select entries and create a shared copy. Choose whether to include details and reminders. |
+| Edit the same list | Choose one or more whole projects. Review **Everything** carefully because it can include Inbox. |
 
-## Installation and backups
+Keep the code private. Anyone with it can read and edit the shared list. Entries are encrypted on the device before transfer. Each encrypted project has a 192 KiB limit. Dates, preferences and Focus history stay on your phone.
+
+Notch checks for edits on open and after changes. Optional background checks run roughly every 15 minutes. Android may delay them. Use **Sync now** for time-sensitive tasks. A partner’s reminder can only be scheduled after the task arrives. [Sharing guide](docs/Sharing.md) · [Privacy](PRIVACY.md)
+
+## Install, update and move phones
 
 <details>
-<summary><strong>Install or update on Android 8+</strong></summary>
+<summary><strong>Install on Android 8 or later</strong></summary>
 
-Open the [signed APK](https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk) on your phone. If prompted, allow installation for the browser or file manager that opened it. You can turn that permission off again after installing. Enable notifications and Alarms & reminders for timed alerts.
-
-Use **Settings → Check for updates** and install over the current official app to keep your data.
+1. Download [Notch.apk](https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk) and open it on the phone.
+2. If Android asks, allow installs from the browser or file manager you used. You can disable this permission after installation.
+3. To update, open **Settings → Check for updates** and install over your current official copy. A build signed with another key cannot update the official app in place.
 
 </details>
 
 <details>
-<summary><strong>Protect your data when switching phones</strong></summary>
+<summary><strong>Back up your data before switching phones</strong></summary>
 
-Export a file in **Settings → Backup & restore** before changing phones. Keep it private. It contains readable entries, dates and reminders. Save project codes separately to reconnect. Focus history stays on the original phone.
+Open **Settings → Backup & restore → Export backup**. Keep the readable file private. It contains entries, dates and reminders. Transfer it and restore once on the new phone. Save shared project codes separately. Focus history and local recovery copies stay on the original phone.
 
-Local use requires no account. Shared projects are encrypted on your phone before transfer through Vercel to private GitHub storage. Each has a 192 KiB limit. Disconnecting leaves previous codes and encrypted history intact. [Privacy details](PRIVACY.md)
+[Phone transfer checklist](docs/Moving-Phones.md)
 
 </details>
 
 <details>
-<summary><strong>Verify Notch 1.4.3</strong></summary>
+<summary><strong>Verify Notch 1.4.4</strong></summary>
 
-Compare the SHA-256 of [Notch.apk](https://github.com/w-rakeeb/notch-android/releases/download/v1.4.3/Notch.apk) with the value below.
+This SHA-256 belongs to the signed [1.4.4 APK](https://github.com/w-rakeeb/notch-android/releases/download/v1.4.4/Notch.apk). Compare it with your downloaded file. In PowerShell, run `Get-FileHash .\Notch.apk -Algorithm SHA256` in the download folder.
 
 ```text
-5edca756b9adbb665052a17d5b0216e57ff26999282b9633c41f464d32c576d0
+d4a179007b6d90083316336ae5e59862bf590ff821cfde94f941cd1dca0939a3
 ```
+
+[Release notes](https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.4) · [Installation help](docs/Troubleshooting.md)
 
 </details>
 
 ## Open source
 
-Notch for Android is licensed under [GNU GPL v3 only](LICENSE) and distributed without warranty. The hosted sync service runs separately. See [third-party notices](THIRD_PARTY_LICENSES.md) for the fonts and icons.
+The [Android source](source/) and [tests](source/test/) are available under [GPL-3.0-only](LICENSE), without warranty. The hosted sharing service runs separately. [Third-party notices](THIRD_PARTY_LICENSES.md) cover the fonts and icons.
 
-| Explore | Resources |
+| Resources | Links |
 | --- | --- |
-| **Use Notch** | [Guides](docs/README.md) · [Support](SUPPORT.md) · [Troubleshooting](docs/Troubleshooting.md) |
-| **Build** | [Build locally](docs/Building.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) |
+| **Use Notch** | [Features](docs/Features.md) · [Support](SUPPORT.md) · [Troubleshooting](docs/Troubleshooting.md) |
+| **Development** | [Build locally](docs/Building.md) · [Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) |
 | **Community** | [Discussions](https://github.com/w-rakeeb/notch-android/discussions) · [Report a bug](https://github.com/w-rakeeb/notch-android/issues/new?template=bug-report.yml) · [Request a feature](https://github.com/w-rakeeb/notch-android/issues/new?template=feature-request.yml) |
-| **Privacy** | [Data handling](PRIVACY.md) · [Report a security issue](SECURITY.md) |
+| **Privacy and security** | [Data handling](PRIVACY.md) · [Report a security issue privately](SECURITY.md) |
 
-<p align="center">© 2026 <a href="https://github.com/w-rakeeb">w-rakeeb</a> &nbsp;·&nbsp; <a href="https://notch-android.vercel.app/">notch-android.vercel.app</a></p>
+<p align="center">Made by <a href="https://github.com/w-rakeeb">w-rakeeb</a> &nbsp; · &nbsp; <a href="https://notch-android.vercel.app/">notch-android.vercel.app</a></p>

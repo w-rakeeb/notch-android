@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.4](https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.4)
+
+- Small screens and large text get more room for countdowns, calendar headings, task names and date types.
+- All seven accents fit in Settings. Android date, time and timer pickers follow the selected theme and accent.
+- Navigation labels, timer controls and app icon names resize to fit. Wide windows keep the notebook centered.
+- Home refreshes its date at midnight. Invalid saved appearance choices fall back to safe defaults.
+
 ## [1.4.3](https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.3)
 
 Updates now check GitHub’s official release link first and use its API as a fallback. Notch accepts stable version tags from this repository only.

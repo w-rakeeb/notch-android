@@ -56,8 +56,12 @@ final class IconPalette {
     }
   }
 
-  int project(boolean isInbox, int index) {
-    return isInbox ? inbox : folders[index];
+  static int index(int value, int length) {
+    return value >= 0 && value < length ? value : 0;
+  }
+
+  int project(boolean isInbox, int choice) {
+    return isInbox ? inbox : folders[index(choice, folders.length)];
   }
 
   int entry(String kind, boolean completed, int projectColor) {

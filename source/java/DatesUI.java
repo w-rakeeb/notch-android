@@ -218,11 +218,15 @@ final class DatesUI {
     if (m.alerts() && m.nextAlarm(System.currentTimeMillis(), ZoneId.systemDefault()) > 0)
       a.glyph(info, R.drawable.i_bell, a.tones.reminder, 12);
     left.addView(info);
-    a.gap(row, 6);
     TextView right = a.txt(countdown(m, day), 14, m.days(day) < 0 ? a.sub : color(m), true);
-    right.setMaxWidth(a.d(105));
-    right.setGravity(Gravity.END);
-    row.addView(right);
+    if (a.roomyText()) {
+      a.gap(left, 4);
+      left.addView(right);
+    } else {
+      a.gap(row, 6);
+      right.setGravity(Gravity.END);
+      row.addView(right);
+    }
   }
 
   int upcoming(LinearLayout parent, int offset) {
@@ -405,7 +409,7 @@ final class DatesUI {
     EditText name = a.field("Person or event", m.name, 120, false);
     EditText groupName = a.field("Group · optional", m.group, 40, false);
     EditText notes = a.field("Notes", m.notes, 4000, true);
-    LinearLayout choices = a.box(true);
+    LinearLayout choices = a.box(!a.roomyText());
     l.addView(choices);
     a.gap(l, 12);
     l.addView(name);
@@ -430,12 +434,14 @@ final class DatesUI {
                         m.unknown = false;
                         run();
                       });
-              chip.setSingleLine();
-              chip.setAutoSizeTextTypeUniformWithConfiguration(
-                  9, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-              a.pad(chip, 3, 0);
-              chip.setMinHeight(a.d(42));
-              choices.addView(chip, a.wt());
+              a.pad(chip, 3, 4);
+              chip.setMinHeight(a.d(46));
+              if (choices.getOrientation() == LinearLayout.VERTICAL) {
+                choices.addView(chip, a.lp(-1, -2));
+              } else {
+                a.fit(chip, 10, 14);
+                choices.addView(chip, new LinearLayout.LayoutParams(0, a.d(46), k == 1 ? 1.3f : 1));
+              }
               if (k < 2) a.gap(choices, 4);
             }
             a.tintedRow(
@@ -448,6 +454,7 @@ final class DatesUI {
                   DatePickerDialog picker =
                       new DatePickerDialog(
                           a,
+                          a.dialogTheme(),
                           (view, y, month, day) -> {
                             m.date = LocalDate.of(y, month + 1, day);
                             run();
@@ -505,6 +512,7 @@ final class DatesUI {
                   () ->
                       new TimePickerDialog(
                               a,
+                              a.dialogTheme(),
                               (v, h, min) -> {
                                 m.minute = h * 60 + min;
                                 run();

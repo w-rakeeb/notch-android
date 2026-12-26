@@ -85,8 +85,10 @@ final class FocusUI {
   }
 
   void center(LinearLayout parent, TextView v) {
+    a.pad(v, 21, 0);
     v.setGravity(Gravity.CENTER);
-    parent.addView(v, a.lp(-1, -2));
+    a.fit(v, 10, 14);
+    parent.addView(v, a.lp(-1, a.d(a.roomyText() ? 23 : 19)));
   }
 
   void render() {
@@ -106,7 +108,7 @@ final class FocusUI {
     page.addView(tabs);
     for (int i = 0; i < 2; i++) {
       boolean watch = i == 1;
-      tabs.addView(
+      TextView tab =
           a.pill(
               watch ? "Stopwatch" : "Pomo",
               0,
@@ -124,8 +126,10 @@ final class FocusUI {
                 f.stage = watch ? Focus.WATCH : Focus.WORK;
                 save();
                 a.reveal(a.page);
-              }),
-          a.wt());
+              });
+      a.fit(tab, 11, 13);
+      a.pad(tab, 5, 4);
+      tabs.addView(tab, new LinearLayout.LayoutParams(0, a.d(a.roomyText() ? 48 : 40), 1));
     }
     a.gap(page, 14);
     TextView link = a.txt(f.label.isEmpty() ? "Choose a task" : f.label, 15, a.ink, true);
@@ -152,11 +156,9 @@ final class FocusUI {
     label.setLetterSpacing(.08f);
     center(value, label);
     clock = a.txt("", f.watch() ? 39 : 56, a.ink, true);
-    clock.setSingleLine();
     clock.setFontFeatureSettings("tnum");
     clock.setGravity(Gravity.CENTER);
-    clock.setAutoSizeTextTypeUniformWithConfiguration(
-        16, f.watch() ? 41 : 57, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+    a.fit(clock, 16, f.watch() ? 41 : 57);
     value.addView(clock, a.lp(-1, a.d(74)));
     center(
         value,
@@ -228,11 +230,9 @@ final class FocusUI {
     for (int i = 0; i < actions.getChildCount(); i++)
       if (actions.getChildAt(i) instanceof TextView) {
         TextView btn = (TextView) actions.getChildAt(i);
-        btn.setSingleLine();
         btn.getLayoutParams().height = a.d(49);
         a.pad(btn, 5, 8);
-        btn.setAutoSizeTextTypeUniformWithConfiguration(
-            10, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        a.fit(btn, 10, 16);
       }
     a.gap(page, 14);
     long total = 0;
@@ -345,12 +345,13 @@ final class FocusUI {
           0,
           12,
           () -> {
-            NumberPicker picker = new NumberPicker(a);
+            NumberPicker picker =
+                new NumberPicker(new android.view.ContextThemeWrapper(a, a.dialogTheme()));
             picker.setMinValue(k == 3 ? 2 : 1);
             picker.setMaxValue(k == 3 ? 12 : k == 0 ? 180 : 60);
             picker.setWrapSelectorWheel(false);
             picker.setValue(values[k]);
-            new AlertDialog.Builder(a)
+            new AlertDialog.Builder(a, a.dialogTheme())
                 .setTitle(names[k] + (k == 3 ? "" : " · minutes"))
                 .setView(picker)
                 .setNegativeButton("Cancel", null)

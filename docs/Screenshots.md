@@ -12,6 +12,14 @@ The same projects in Graphite, shown in dark and light mode.
   <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/home.png"><img src="../showcase/screens/home.png" width="47%" alt="Dark home with projects expanded"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/light.png"><img src="../showcase/screens/light.png" width="47%" alt="Light home with projects expanded"></a>
 </p>
 
+## Projects and settings
+
+Open a folder directly, or choose a different accent, typeface and icon in Settings. [Preview all seven accents in both themes](https://notch-android.vercel.app/#appearance).
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/projects.png"><img src="../showcase/screens/projects.png" width="47%" alt="Projects with open counts for Inbox, Studio and Weekend"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/settings.png"><img src="../showcase/screens/settings.png" width="47%" alt="Solid appearance settings with all seven accents visible"></a>
+</p>
+
 ## Focus
 
 Start a 25-minute focus session or use the stopwatch to record laps.
