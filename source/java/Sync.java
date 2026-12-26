@@ -98,15 +98,54 @@ final class Sync {
     }
   }
 
-  static String latest() throws Exception {
-    return request("https://api.github.com/repos/w-rakeeb/notch-android/releases/latest", null)
-        .getString("tag_name");
+  static boolean releaseTag(String tag) {
+    return tag != null && tag.matches("v[0-9]{1,8}[.][0-9]{1,8}[.][0-9]{1,8}");
   }
 
-  static final String VERSION = "1.4.2";
+  static String releaseLocation(String location) throws IOException {
+    String prefix = repo + "/releases/tag/";
+    if (location != null && location.startsWith(prefix)) {
+      String tag = location.substring(prefix.length());
+      if (releaseTag(tag)) return tag;
+    }
+    throw new IOException("Unrecognized release link");
+  }
+
+  // Resolve only the official GitHub tag. Never follow a server-supplied URL.
+  static String latest() throws Exception {
+    try {
+      HttpURLConnection link =
+          (HttpURLConnection) new URL(repo + "/releases/latest").openConnection();
+      try {
+        link.setInstanceFollowRedirects(false);
+        link.setUseCaches(false);
+        link.setRequestMethod("HEAD");
+        link.setRequestProperty("User-Agent", "Notch-Android");
+        link.setConnectTimeout(5000);
+        link.setReadTimeout(5000);
+        int response = link.getResponseCode();
+        if (response == 301
+            || response == 302
+            || response == 303
+            || response == 307
+            || response == 308) return releaseLocation(link.getHeaderField("Location"));
+      } finally {
+        link.disconnect();
+      }
+    } catch (IOException unavailable) {
+      // Some networks drop HEAD requests. Keep the public API as a fallback.
+    }
+    String tag =
+        request("https://api.github.com/repos/w-rakeeb/notch-android/releases/latest", null)
+            .getString("tag_name");
+    if (!releaseTag(tag)) throw new IOException("Unrecognized release");
+    return tag;
+  }
+
+  static final String VERSION = "1.4.3";
 
   static boolean newer(String tag) {
-    if (!tag.matches("v[0-9]+[.][0-9]+[.][0-9]+")) return false;
+    if (!releaseTag(tag)) return false;
     String[] v = tag.substring(1).split("[.]");
     for (int i = 0; i < 3; i++) {
       int d = Integer.parseInt(v[i]) - Integer.parseInt(VERSION.split("[.]")[i]);

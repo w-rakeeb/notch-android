@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.4.3](https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.3)
+
+Updates now check GitHub’s official release link first and use its API as a fallback. Notch accepts stable version tags from this repository only.
+
 ## [1.4.2](https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.2)
 
 - Android source, tests and Windows build script now available under GPL-3.0-only.

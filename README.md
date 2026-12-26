@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk"><strong>Download Notch 1.4.2</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk"><strong>Download Notch 1.4.3</strong></a> &nbsp; · &nbsp;
   <a href="https://notch-android.vercel.app/">Try the interactive tour</a> &nbsp; · &nbsp;
   <a href="https://github.com/w-rakeeb/notch-android/releases">Release notes</a>
 </p>
@@ -66,12 +66,12 @@ Before changing phones, export a file in **Settings → Backup & restore**. Prot
 </details>
 
 <details>
-<summary><strong>Verify the 1.4.2 download</strong></summary>
+<summary><strong>Verify the 1.4.3 download</strong></summary>
 
-[Notch.apk](https://github.com/w-rakeeb/notch-android/releases/download/v1.4.2/Notch.apk) · SHA-256
+[Notch.apk](https://github.com/w-rakeeb/notch-android/releases/download/v1.4.3/Notch.apk) · SHA-256
 
 ```text
-efa545bb804a781509574b99ed770c6139494cc65ee5be322c97d4f2ea863cfe
+5edca756b9adbb665052a17d5b0216e57ff26999282b9633c41f464d32c576d0
 ```
 
 </details>

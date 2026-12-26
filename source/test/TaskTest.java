@@ -123,7 +123,26 @@ public class TaskTest {
     assert second.merge(p) == 1;
     assert second.count() == 0;
     assert p.merge(second) == 0;
-    assert Sync.newer("v1.4.3")
+    String tags = Sync.repo + "/releases/tag/";
+    assert Sync.releaseLocation(tags + "v1.4.3").equals("v1.4.3");
+    for (String invalid :
+        new String[] {
+          null,
+          "https://example.org/releases/tag/v9.9.9",
+          tags + "v2.0.0-rc1",
+          tags + "v1.4.4?to=elsewhere",
+          tags + "v98765432101.2.3"
+        }) {
+      try {
+        Sync.releaseLocation(invalid);
+        throw new AssertionError("unexpected release");
+      } catch (java.io.IOException expected) {
+      }
+    }
+    System.out.println(
+        "PASS release link, malformed tags, foreign redirect and prerelease rejection");
+    assert Sync.newer("v1.4.4")
+        && !Sync.newer("v1.4.3")
         && !Sync.newer("v1.4.2")
         && !Sync.newer("v1.4.1")
         && !Sync.newer("v1.4.0")
