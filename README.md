@@ -1,12 +1,27 @@
-[![Notch for Android. Notes with a next step. Two phones show the Classic notebook and Solid task list.](showcase/cover.png)](https://notch-android.vercel.app/)
+<p align="center"><img src="showcase/notch.svg" width="76" alt="Notch logo"></p>
+<h1 align="center">Notch</h1>
+<p align="center"><strong>Tasks, notes, focus sessions and birthdays in one Android notebook.</strong></p>
+<p align="center">
+  <a href="https://github.com/w-rakeeb/notch-android/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/w-rakeeb/notch-android?label=release&amp;color=ffac80"></a>
+  <a href="https://github.com/w-rakeeb/notch-android/releases"><img alt="APK downloads" src="https://img.shields.io/github/downloads/w-rakeeb/notch-android/total?color=94dfc4"></a>
+  <img alt="Android 8 or later" src="https://img.shields.io/badge/Android-8%2B-96cfff">
+  <a href="LICENSE"><img alt="GPL v3 only" src="https://img.shields.io/badge/license-GPL--3.0--only-c3a7ff"></a>
+  <a href="https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk"><img alt="APK size" src="https://img.shields.io/badge/APK-855%20KiB-ffb3c5"></a>
+</p>
 
 <p align="center">
-  <a href="https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk"><strong>Download Notch 1.4.1</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/w-rakeeb/notch-android/releases/latest/download/Notch.apk"><strong>Download Notch 1.4.2</strong></a> &nbsp; · &nbsp;
   <a href="https://notch-android.vercel.app/">Try the interactive tour</a> &nbsp; · &nbsp;
   <a href="https://github.com/w-rakeeb/notch-android/releases">Release notes</a>
 </p>
 
-<p align="center">Android 8+ &nbsp; · &nbsp; Signed APK under 1 MB &nbsp; · &nbsp; Works offline</p>
+<p align="center"><a href="docs/README.md">User guide</a> · <a href="docs/Building.md">Build the app</a> · <a href="https://github.com/w-rakeeb/notch-android/discussions">Discussions</a> · <a href="ROADMAP.md">Roadmap</a></p>
+
+[![Notch for Android. Notes with a next step. Two phones show the Classic notebook and Solid task list.](showcase/cover.png)](https://notch-android.vercel.app/)
+
+## Reminders you can check
+
+Choose **Precise** for alarm-clock timing, **Automatic** for time-critical tasks or **Standard** for fewer wakeups. Open **Settings → Reminder diagnostics** to see your next alerts and run a 30-second test. [How timing works](docs/Reminders.md)
 
 ## From idea to task
 
@@ -51,14 +66,20 @@ Before changing phones, export a file in **Settings → Backup & restore**. Prot
 </details>
 
 <details>
-<summary><strong>Verify the 1.4.1 download</strong></summary>
+<summary><strong>Verify the 1.4.2 download</strong></summary>
 
-[Notch.apk](https://github.com/w-rakeeb/notch-android/releases/download/v1.4.1/Notch.apk) · SHA-256
+[Notch.apk](https://github.com/w-rakeeb/notch-android/releases/download/v1.4.2/Notch.apk) · SHA-256
 
 ```text
-33cfcd82c226e82a0e02b9c521c8155294df42db78583bfb3fd22798f310add1
+efa545bb804a781509574b99ed770c6139494cc65ee5be322c97d4f2ea863cfe
 ```
 
 </details>
 
-[Website](https://notch-android.vercel.app/) · [Help and privacy](https://notch-android.vercel.app/#guide) · [Report an issue](https://github.com/w-rakeeb/notch-android/issues) · Made by [w-rakeeb](https://github.com/w-rakeeb)
+## Open development
+
+The Android client is open source under [GNU GPL v3 only](LICENSE). Copyright © 2026 [w-rakeeb](https://github.com/w-rakeeb). Distributed without warranty. [Third-party notices](THIRD_PARTY_LICENSES.md) cover bundled icons and fonts. The hosted sync service is operated separately.
+
+[Build locally](docs/Building.md) · [Contribute](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
+
+[Report a bug](https://github.com/w-rakeeb/notch-android/issues/new?template=bug-report.yml) · [Request a feature](https://github.com/w-rakeeb/notch-android/issues/new?template=feature-request.yml) · [Get support](SUPPORT.md)

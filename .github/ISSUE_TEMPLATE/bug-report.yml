@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a reproducible problem in Notch
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Public report. Remove personal entries, codes and backups. Report security concerns privately via the Security tab."
+  - type: input
+    id: environment
+    attributes:
+      label: Notch version, Android version and device model
+      placeholder: Notch 1.4.2, Android 15, Pixel 8
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce using sample data
+      description: For alerts, include your precision mode and whether the phone was locked.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

@@ -1,0 +1,1 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android"><shortcut android:shortcutId="capture" android:shortcutShortLabel="@string/add" android:icon="@drawable/launcher"><intent android:action="com.wrakeeb.notch.CAPTURE" android:targetPackage="com.wrakeeb.notch" android:targetClass="com.wrakeeb.notch.HomeActivity"/></shortcut></shortcuts>

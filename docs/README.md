@@ -1,0 +1,12 @@
+# Notch guides
+
+| Start here | Learn how to |
+| --- | --- |
+| [Getting started](Getting-Started.md) | Install, write a first task, update or move devices |
+| [Features](Features.md) | Organize projects, time work and remember dates |
+| [Reminders](Reminders.md) | Choose a delivery mode and run a timing test |
+| [Sharing](Sharing.md) | Invite a partner and understand sync limits |
+| [Troubleshooting](Troubleshooting.md) | Diagnose missing alerts and recover entries |
+| [Building](Building.md) | Compile, run tests and sign a local build |
+
+[Privacy](../PRIVACY.md) · [Security](../SECURITY.md) · [Support](../SUPPORT.md) · [Contributing](../CONTRIBUTING.md)

@@ -1,0 +1,6 @@
+<resources>
+    <!-- Optical center for the page, corner and check on a 108 dp adaptive icon. -->
+    <string name="notch_mark_path" translatable="false">M32.5 42 Q32.5 32 42.5 32 H67.5 Q77.5 32 77.5 42 V62 H68 Q61.5 62 61.5 68.5 V77 H42.5 Q32.5 77 32.5 67 Z M65 76.5 V69 Q65 65.5 68.5 65.5 H77 Z M41.38 54.62 L48.88 62.12 A3 3 0 0 0 53.12 62.12 L68.12 47.12 A3 3 0 0 0 63.88 42.88 L51 55.76 L45.62 50.38 A3 3 0 0 0 41.38 54.62 Z</string>
+    <color name="notch_ink">#181820</color>
+    <color name="notch_paper">#F5F5F5</color>
+</resources>

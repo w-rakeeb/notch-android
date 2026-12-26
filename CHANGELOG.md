@@ -1,0 +1,33 @@
+# Changelog
+
+## [1.4.2](https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.2)
+
+- Android source, tests and Windows build script now available under GPL-3.0-only.
+- **Precise** schedules task and date alerts through Android’s alarm clock by default. Choose Automatic or Standard to reduce alarm-clock use.
+- **Reminder diagnostics** shows permissions, battery status, the next task and date, and a cancelable 30-second test.
+- Grouped task scheduling keeps a single next alarm, then posts all due tasks together. Pending reminders are rescheduled on upgrade.
+- About includes source, offline license texts and support links.
+
+## [1.4.1](https://github.com/w-rakeeb/notch-android/releases/tag/v1.4.1)
+
+Focus sessions, stopwatch laps, Dates, multiple alerts per occasion and improved Settings transitions.
+
+## [1.3.0](https://github.com/w-rakeeb/notch-android/releases/tag/v1.3.0)
+
+Solid became the default. Classic stayed available. Projects gained their own folders and icons gained consistent color roles.
+
+## [1.2.0](https://github.com/w-rakeeb/notch-android/releases/tag/v1.2.0)
+
+Cards, Compact and By project views, selective sharing and Graphite improvements.
+
+## [1.1.1](https://github.com/w-rakeeb/notch-android/releases/tag/v1.1.1)
+
+Adjusted launcher artwork across seven icon colors.
+
+## [1.1.0](https://github.com/w-rakeeb/notch-android/releases/tag/v1.1.0)
+
+Periodic background sync, file backups, local recovery copies and launcher options.
+
+## [1.0.0](https://github.com/w-rakeeb/notch-android/releases/tag/v1.0.0)
+
+First signed release with capture, projects, reminders and sharing.

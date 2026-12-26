@@ -1,0 +1,27 @@
+# Local credentials, personal exports and build outputs
+/work/
+/release/
+/service/
+/website/
+*.p12
+*.pem
+*.jks
+*.keystore
+*.key
+*.apk
+*.aab
+*.idsig
+*.apks
+signing.txt
+local.properties
+.env*
+.vercel/
+*.json
+*.db
+*.sqlite*
+*.log
+.gradle/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
