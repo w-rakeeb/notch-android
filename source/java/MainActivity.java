@@ -644,6 +644,7 @@ public class MainActivity extends Activity {
     else registerReceiver(changed, new IntentFilter("com.wrakeeb.notch.CHANGE"));
     render(false);
     receive(getIntent());
+    root.postDelayed(prepareIdle, 750);
     if (pref.getBoolean("recovered", false))
       confirm(
           "Check your notes",
@@ -730,6 +731,8 @@ public class MainActivity extends Activity {
 
   protected void onPause() {
     super.onPause();
+    preparedAppearance = null;
+    root.removeCallbacks(prepareIdle);
     recent.clear();
     focusUI.stop();
     main.removeCallbacks(midnight);
@@ -1047,6 +1050,11 @@ public class MainActivity extends Activity {
   // Rebuild on edits, on resume, at a minute boundary or if the notebook has changed.
   private final Map<Integer, RecentPage> recent = new HashMap<>();
 
+  void settingsChanged() {
+    recent.clear();
+    preparedAppearance = null;
+  }
+
   private final class RecentPage {
     final LinearLayout body,
         content = page,
@@ -1055,6 +1063,12 @@ public class MainActivity extends Activity {
     final ScrollView scroller = scroll;
     final int count = dateCount;
     final String revision = pref.getString("book", ""), type = kind;
+    final String syncStatus = status;
+    final FocusUI.IdlePage timer = tab == 5 ? focusUI.new IdlePage() : null;
+    final boolean remindersFirst = pref.getBoolean("dueSort", false);
+    final long syncTime = pref.getLong("bgLast", 0);
+    final boolean syncFailed = pref.getBoolean("bgFailed", false);
+    final boolean backupFailed = pref.getBoolean("backupFailed", false);
     final long minute = System.currentTimeMillis() / 60000L;
 
     RecentPage(LinearLayout body) {
@@ -1064,6 +1078,13 @@ public class MainActivity extends Activity {
     boolean current() {
       return minute == System.currentTimeMillis() / 60000L
           && type.equals(kind)
+          && remindersFirst == pref.getBoolean("dueSort", false)
+          && (timer == null || timer.current())
+          && (tab != 3
+              || (syncStatus.equals(status)
+                  && syncTime == pref.getLong("bgLast", 0)
+                  && syncFailed == pref.getBoolean("bgFailed", false)
+                  && backupFailed == pref.getBoolean("backupFailed", false)))
           && revision.equals(pref.getString("book", ""));
     }
 
@@ -1074,12 +1095,15 @@ public class MainActivity extends Activity {
       list = entries;
       dateCount = count;
       if (tab == 6) datesUI.results = dates;
+      if (timer != null) timer.restore();
       solidNav();
       motion.replace(body, true, bg);
     }
   }
 
   private boolean reusable() {
+    if (tab == 3) return true;
+    if (tab == 5) return !focusUI.f.active();
     if (!project.isEmpty()
         || !draft.isEmpty()
         || filter != 0
@@ -1097,7 +1121,7 @@ public class MainActivity extends Activity {
 
   private void render(boolean animate, boolean navigation) {
     focusUI.stop();
-    if (!navigation) recent.clear();
+    if (!navigation) settingsChanged();
     else if (reusable()) {
       RecentPage ready = recent.get(tab);
       if (ready != null && ready.current()) {
@@ -1111,6 +1135,11 @@ public class MainActivity extends Activity {
       draft = drafts.getOrDefault("", "");
     }
     int old = scroll == null || animate ? 0 : scroll.getScrollY();
+    if (!navigation) applyWindowColors();
+    buildPage(animate, old);
+  }
+
+  private void applyWindowColors() {
     root.setBackgroundColor(bg);
     getWindow().setStatusBarColor(bg);
     getWindow().setNavigationBarColor(bg);
@@ -1129,6 +1158,9 @@ public class MainActivity extends Activity {
                   : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
                       | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
     }
+  }
+
+  private void buildPage(boolean animate, int old) {
     LinearLayout all = box(false);
     LinearLayout top = box(true);
     top.setPadding(d(solid ? 14 : 17), d(solid ? 3 : 8), d(7), d(solid ? 3 : 6));
@@ -3054,11 +3086,28 @@ public class MainActivity extends Activity {
     show();
   }
 
-  void settings() {
-    new AppearanceUI(this).show();
-    LinearLayout c;
+  // Prepare only static controls once, after the first page has settled. Permission,
+  // backup, timer and sync state must be read from the device when actually displayed.
+  private LinearLayout preparedAppearance;
+  private final Runnable prepareIdle = this::prepareAppearance;
+
+  private void prepareAppearance() {
+    if (!visible || tab != 0 || isFinishing() || isDestroyed() || recent.containsKey(3)) return;
+    Looper.myQueue().addIdleHandler(
+        () -> {
+          if (visible && tab == 0 && hasWindowFocus() && sheet == null && draft.isEmpty()
+              && !recent.containsKey(3) && !isFinishing() && !isDestroyed()) {
+            preparedAppearance = appearanceControls();
+          }
+          return false;
+        });
+  }
+
+  private LinearLayout appearanceControls() {
+    LinearLayout page = box(false);
+    new AppearanceUI(this).show(page);
     heading(page, "Capture");
-    c = card(page);
+    LinearLayout c = card(page);
     row(
         c,
         R.drawable.i_square_pen,
@@ -3076,8 +3125,15 @@ public class MainActivity extends Activity {
                 }));
     row(c, R.drawable.i_layout_grid, "Home view", views[viewMode()], this::viewSheet);
     option(c, "dueSort", "Reminders first", "Prioritize upcoming items", false);
+    return page;
+  }
+
+  void settings() {
+    LinearLayout header = preparedAppearance;
+    preparedAppearance = null;
+    page.addView(header == null ? appearanceControls() : header, lp(W, H));
     heading(page, "Reminders");
-    c = card(page);
+    LinearLayout c = card(page);
     row(
         c,
         R.drawable.i_bell,

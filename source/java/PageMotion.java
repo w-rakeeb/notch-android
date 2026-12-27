@@ -37,7 +37,7 @@ final class PageMotion {
   void replace(View body, boolean animate, int bg) {
     if (exiting != null) {
       exiting.animate().cancel();
-      root.getOverlay().remove(exiting);
+      root.endViewTransition(exiting);
       exiting = null;
     }
     View old = active;
@@ -52,16 +52,18 @@ final class PageMotion {
     if (move) {
       old.clearFocus();
       old.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-      root.getOverlay().add(old);
+      // Keep the departing display list attached until its fade finishes. Reparenting
+      // the entire page into an overlay used to invalidate every child on each tap.
+      root.startViewTransition(old);
       exiting = old;
     }
-    root.removeAllViews();
+    if (old != null && old != body) root.removeView(old);
     body.setAlpha(1);
     body.setTranslationY(0);
     body.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-    root.addView(body, new FrameLayout.LayoutParams(-1, -1));
+    if (body.getParent() == null) root.addView(body, new FrameLayout.LayoutParams(-1, -1));
     active = body;
-    body.setBackgroundColor(bg);
+    if (body.getBackground() == null) body.setBackgroundColor(bg);
     if (!move) return;
     old.animate()
         .alpha(0)
@@ -70,12 +72,15 @@ final class PageMotion {
         .withEndAction(
             () -> {
               if (exiting == old) {
-                root.getOverlay().remove(old);
+                root.endViewTransition(old);
                 exiting = null;
               }
             })
         .start();
-    enter(body, 12, pageMs);
+    // The outgoing page already supplies the cross-fade. Keep the incoming
+    // surface opaque so the renderer need not blend two full-screen layers.
+    body.setTranslationY(density * 12);
+    body.animate().translationY(0).setDuration(pageMs).setInterpolator(curve).start();
   }
 
   private void enter(View v, int dp, int duration) {
@@ -185,10 +190,16 @@ final class PageMotion {
     protected void onAttachedToWindow() {
       super.onAttachedToWindow();
       if (underline) filters = this;
+      if (selectedText != 0) timer = this;
     }
 
     protected void onDetachedFromWindow() {
-      if (travel != null) travel.cancel();
+      if (travel != null) {
+        travel.cancel();
+        travel = null;
+        marker.set(target);
+        syncText();
+      }
       if (filters == this) filters = null;
       if (timer == this) timer = null;
       super.onDetachedFromWindow();

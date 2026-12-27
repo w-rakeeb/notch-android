@@ -54,8 +54,8 @@ final class AppearanceUI {
     r.addView(chevron, a.lp(a.d(17), a.d(17)));
   }
 
-  void show() {
-    LinearLayout c = a.card(a.page);
+  void show(LinearLayout parent) {
+    LinearLayout c = a.card(parent);
     option(
         c,
         R.drawable.i_layers_3,
@@ -262,6 +262,7 @@ final class AppearanceUI {
     sw.setOnCheckedChangeListener(
         (button, enabled) -> {
           a.pref.edit().putBoolean(key, enabled).apply();
+          a.settingsChanged();
           if (key.equals("autosync")) a.queue();
           if (key.equals("background")) {
             BackgroundSync.schedule(a, enabled);

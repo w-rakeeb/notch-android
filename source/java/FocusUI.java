@@ -54,6 +54,27 @@ final class FocusUI {
     taskCard = null;
   }
 
+  // Reuse only a stationary dial. Running and paused sessions always bind from the timer.
+  final class IdlePage {
+    final Ring savedRing = ring;
+    final TextView savedClock = clock;
+    final LinearLayout savedTask = taskCard;
+    final String revision = a.pref.getString("focus", "");
+    final int stage = f.stage;
+    final String task = f.task;
+
+    boolean current() {
+      return !f.active() && stage == f.stage && task.equals(f.task)
+          && revision.equals(a.pref.getString("focus", ""));
+    }
+
+    void restore() {
+      clock = savedClock;
+      ring = savedRing;
+      taskCard = savedTask;
+    }
+  }
+
   int color() {
     return f.rest() ? a.inks.done : f.watch() && a.inks.original ? a.tones.note : a.inks.focus;
   }

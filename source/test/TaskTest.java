@@ -149,7 +149,8 @@ public class TaskTest {
     assert IconPalette.index(7, 7) == 0;
     IconPalette colors = new IconPalette(false);
     assert colors.project(false, Integer.MAX_VALUE) == colors.folders[0];
-    assert Sync.newer("v1.5.2")
+    assert Sync.newer("v1.5.3")
+        && !Sync.newer("v1.5.2")
         && !Sync.newer("v1.5.1")
         && !Sync.newer("v1.5.0")
         && !Sync.newer("v1.4.5")

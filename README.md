@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://github.com/w-rakeeb/notch-android/releases/latest"><img alt="Latest stable release" src="https://img.shields.io/github/v/release/w-rakeeb/notch-android?label=Release&amp;style=flat&amp;labelColor=242830&amp;color=43546A"></a>
   <a href="docs/Getting-Started.md"><img alt="Android 8 or later" src="https://img.shields.io/badge/Android-8%2B-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
-  <a href="https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.1"><img alt="APK size 892 KiB" src="https://img.shields.io/badge/APK-892%20KiB-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
+  <a href="https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.2"><img alt="APK size 892 KiB" src="https://img.shields.io/badge/APK-892%20KiB-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
   <a href="LICENSE"><img alt="GPL v3 only" src="https://img.shields.io/badge/License-GPL--3.0--only-43546A?style=flat&amp;labelColor=242830&amp;color=43546A"></a>
 </p>
 
@@ -28,6 +28,14 @@
   <a href="docs/README.md">Guides</a> &nbsp; · &nbsp;
   <a href="CHANGELOG.md">What changed</a>
 </p>
+
+## Screenshots
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/v1.5.2/showcase/screens/home.png"><img src="showcase/screens/home.png" width="46%" alt="Home with three projects and Prism icons"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/v1.5.2/showcase/screens/watch.png"><img src="showcase/screens/watch.png" width="46%" alt="Paused stopwatch with two laps and the selected task"></a>
+</p>
+
+<p align="center">Select either image for the original 2,544 × 5,544 PNG.<br><a href="docs/Screenshots.md">All 16 screens</a> &nbsp; · &nbsp; <a href="https://notch-android.vercel.app/#screenshots">Browse and zoom</a></p>
 
 ## From inbox to project
 
@@ -100,15 +108,15 @@ Open **Settings → Backup & restore → Export backup**. Keep the readable file
 </details>
 
 <details>
-<summary><strong>Verify Notch 1.5.1</strong></summary>
+<summary><strong>Verify Notch 1.5.2</strong></summary>
 
-This SHA-256 belongs to the signed [1.5.1 APK](https://github.com/w-rakeeb/notch-android/releases/download/v1.5.1/Notch.apk). Compare it with your downloaded file. In PowerShell, run `Get-FileHash .\Notch.apk -Algorithm SHA256` in the download folder.
+This SHA-256 belongs to the signed [1.5.2 APK](https://github.com/w-rakeeb/notch-android/releases/download/v1.5.2/Notch.apk). Compare it with your downloaded file. In PowerShell, run `Get-FileHash .\Notch.apk -Algorithm SHA256` in the download folder.
 
 ```text
-8d51651a89592d10def29f10071b33673091b4db0763028303bd4e236466e988
+4d1b487ffd492e17a93ac91da961f0e1e87756f0f6a3bc2950a7b44bac5c1dbe
 ```
 
-[Release notes](https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.1) · [Installation help](docs/Troubleshooting.md)
+[Release notes](https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.2) · [Installation help](docs/Troubleshooting.md)
 
 </details>
 

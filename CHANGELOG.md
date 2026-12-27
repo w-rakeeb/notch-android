@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.2](https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.2)
+
+- **Navigation.** Returning to Settings and an idle Focus timer now reuses the controls you just opened. Changing an option, linking another task or resuming the app refreshes the relevant screens.
+- **Motion.** Page changes keep the outgoing view in place as it fades and avoid a second full-screen blend. Switch quickly between tabs without waiting for an earlier transition to finish.
+- **Timers.** Running and paused sessions always reload their live state, including after a quick trip to another tab.
+- **Screenshots.** The [gallery](https://notch-android.vercel.app/#screenshots) now includes full-resolution Android captures. Open a screen to zoom in or download its original PNG.
+
 ## [1.5.1](https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.1)
 
 - **Project icons.** Choose from 15 symbols. Keep the default Projects tint or pick one of six colors.
