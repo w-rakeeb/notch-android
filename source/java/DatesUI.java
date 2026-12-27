@@ -76,9 +76,10 @@ final class DatesUI {
               0,
               filter == k,
               () -> {
+                if (filter == k) return;
                 filter = k;
                 a.render(false);
-                a.reveal(a.page);
+                a.reveal(results);
               });
       a.pad(chip, 8, 9);
       tags.addView(chip);
@@ -241,6 +242,24 @@ final class DatesUI {
     if (m.alerts() && m.nextAlarm(System.currentTimeMillis(), ZoneId.systemDefault()) > 0)
       a.glyph(info, R.drawable.i_bell, a.inks.reminder, 12);
     left.addView(info);
+    Period current = m.ageOn(day);
+    if (current != null) {
+      a.gap(left, 4);
+      TextView age =
+          a.txt(
+              "Age  "
+                  + current.getYears()
+                  + "y  "
+                  + current.getMonths()
+                  + "m  "
+                  + current.getDays()
+                  + "d",
+              13,
+              a.ink,
+              true);
+      age.setContentDescription("Current age, " + ageLabel(current));
+      left.addView(age);
+    }
     TextView right =
         a.txt(
             m.paused ? "Paused" : countdown(m, day),
@@ -375,6 +394,52 @@ final class DatesUI {
     return m.unknown ? m.date.format(DateTimeFormatter.ofPattern("MMMM d")) : TimeText.date(m.date);
   }
 
+  private String ageLabel(Period p) {
+    return p.getYears()
+        + (p.getYears() == 1 ? " year, " : " years, ")
+        + p.getMonths()
+        + (p.getMonths() == 1 ? " month, " : " months, ")
+        + p.getDays()
+        + (p.getDays() == 1 ? " day" : " days");
+  }
+
+  private void ageDetails(LinearLayout sheet, Period age, LocalDate today) {
+    LinearLayout head = a.box(true);
+    sheet.addView(head);
+    head.addView(a.txt("Current age", 14, a.ink, true), a.wt());
+    head.addView(a.txt(TimeText.date(today), 13, a.sub, false));
+    a.gap(sheet, 8);
+    LinearLayout units = a.box(true);
+    units.setBackground(a.shape(a.lift, 15));
+    a.pad(units, 3, 12);
+    sheet.addView(units);
+    units.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+    units.setContentDescription(ageLabel(age));
+    int[] values = {age.getYears(), age.getMonths(), age.getDays()};
+    String[] labels = {"year", "month", "day"};
+    for (int i = 0; i < 3; i++) {
+      if (i > 0) {
+        View divider = new View(a);
+        divider.setBackgroundColor(a.edge);
+        units.addView(divider, a.lp(1, a.d(32)));
+      }
+      LinearLayout col = a.box(false);
+      col.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+      col.setGravity(Gravity.CENTER_HORIZONTAL);
+      TextView number = a.title(String.valueOf(values[i]), 23);
+      number.setGravity(Gravity.CENTER);
+      a.fit(number, 14, 24);
+      col.addView(number, a.lp(-1, a.d(a.roomyText() ? 35 : 29)));
+      a.gap(col, 3);
+      TextView unit = a.txt(labels[i] + (values[i] == 1 ? "" : "s"), 13, a.sub, true);
+      unit.setGravity(Gravity.CENTER);
+      a.fit(unit, 10, 13);
+      col.addView(unit, a.lp(-1, a.d(a.roomyText() ? 24 : 18)));
+      units.addView(col, a.wt());
+    }
+    a.gap(sheet, 10);
+  }
+
   void detail(Milestone m) {
     LinearLayout l = a.panel(Milestone.TYPES[m.kind]);
     LocalDate now = LocalDate.now();
@@ -389,6 +454,8 @@ final class DatesUI {
             + "  ·  "
             + milestone(m, now)
             + (m.annual && m.kind < 2 ? "  ·  Yearly" : ""));
+    Period age = m.ageOn(now);
+    if (age != null) ageDetails(l, age, now);
     if (!m.group.isEmpty()) a.note(l, m.group);
     if (!m.notes.isEmpty()) {
       TextView text = a.txt(m.notes, 15, a.ink, false);
@@ -501,6 +568,7 @@ final class DatesUI {
                             && m.leads.contains(0)) m.leads.add(3);
                         m.type(k);
                         run();
+                        a.reveal(options);
                       });
               chip.setSelected(k == m.kind);
               a.pad(chip, 4, 5);

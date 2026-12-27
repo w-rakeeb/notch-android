@@ -1,4 +1,7 @@
 <resources>
+  <integer name="notch_page">260</integer>
+  <integer name="notch_indicator">200</integer>
+  <integer name="notch_fade">150</integer>
 <style name="NotchSheet" parent="@android:style/Animation.Dialog"><item name="android:windowEnterAnimation">@anim/sheet_in</item><item name="android:windowExitAnimation">@anim/sheet_out</item></style>
 <style name="NotchPicker" parent="@android:style/Animation.Dialog"><item name="android:windowEnterAnimation">@anim/picker_in</item><item name="android:windowExitAnimation">@anim/picker_out</item></style>
 </resources>

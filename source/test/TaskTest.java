@@ -9,6 +9,7 @@ public class TaskTest {
   public static void main(String[] args) throws Exception {
     packs();
     organization();
+    projectStyleAndAge();
     for (boolean dark : new boolean[] {false, true}) {
       IconPalette tones = new IconPalette(dark);
       assert tones.folders.length == 6;
@@ -148,7 +149,8 @@ public class TaskTest {
     assert IconPalette.index(7, 7) == 0;
     IconPalette colors = new IconPalette(false);
     assert colors.project(false, Integer.MAX_VALUE) == colors.folders[0];
-    assert Sync.newer("v1.5.1")
+    assert Sync.newer("v1.5.2")
+        && !Sync.newer("v1.5.1")
         && !Sync.newer("v1.5.0")
         && !Sync.newer("v1.4.5")
         && !Sync.newer("v1.4.4")
@@ -204,6 +206,73 @@ public class TaskTest {
 
   static double luminance(int c) {
     return .2126 * linear(c >> 16) + .7152 * linear(c >> 8) + .0722 * linear(c);
+  }
+
+  static void projectStyleAndAge() throws Exception {
+    Book b = new Book();
+    Project p = new Project("Personal", 4);
+    b.projects.add(p);
+    Project legacy = new Project(p.json());
+    assert !legacy.customColor && legacy.color == 4 && legacy.symbol.isEmpty();
+    assert !p.json().has("symbol") && !p.json().has("customColor");
+    p.symbol = "star";
+    p.customColor = true;
+    for (boolean local : new boolean[] {false, true}) {
+      Project copy = new Book(b.encode(local), local).find(p.id);
+      assert copy.customColor && copy.color == 4 && copy.symbol.equals("star");
+    }
+    Project shared = p.copy();
+    shared.symbol = "timer";
+    shared.customColor = false;
+    p.merge(shared);
+    assert p.symbol.equals("star") && p.customColor;
+    Book restored = new Book();
+    restored.importCopies(b, 0);
+    assert restored.projects.get(1).symbol.equals("star") && restored.projects.get(1).customColor;
+    assert new Project(p.json().put("symbol", "unknown symbol")).symbol.isEmpty();
+    System.out.println("PASS project icon and tint, legacy defaults, sharing and recovery");
+
+    Milestone m = new Milestone();
+    m.date = LocalDate.of(2000, 2, 29);
+    assert m.ageOn(LocalDate.of(2001, 2, 28)).equals(Period.of(1, 0, 0));
+    assert m.ageOn(LocalDate.of(2024, 2, 28)).equals(Period.of(23, 11, 30));
+    assert m.ageOn(LocalDate.of(2024, 2, 29)).equals(Period.of(24, 0, 0));
+    assert m.ageOn(LocalDate.of(2025, 3, 1)).equals(Period.of(25, 0, 1));
+    m.date = LocalDate.of(2024, 1, 31);
+    assert m.ageOn(LocalDate.of(2024, 2, 29)).equals(Period.of(0, 1, 0));
+    assert m.ageOn(LocalDate.of(2024, 3, 1)).equals(Period.of(0, 1, 1));
+    assert m.ageOn(LocalDate.of(2024, 3, 31)).equals(Period.of(0, 2, 0));
+    assert m.ageOn(m.date).isZero();
+    assert m.ageOn(m.date.minusDays(1)) == null;
+    m.date = LocalDate.of(1996, 12, 30);
+    assert m.ageOn(LocalDate.of(2026, 12, 27)).equals(Period.of(29, 11, 27));
+    m.unknown = true;
+    assert m.ageOn(LocalDate.now()) == null;
+    m.unknown = false;
+    m.type(1);
+    assert m.ageOn(LocalDate.now()) == null;
+    System.out.println(
+        "PASS birthday age before and on a birthday, leap days, month ends, unknown and future"
+            + " years");
+    Focus f = new Focus();
+    f.stage = Focus.WATCH;
+    f.start(1, 100, 200);
+    f.lap(1440);
+    f.pause(1750);
+    f.reset();
+    assert f.history.isEmpty() && f.laps.isEmpty() && !f.active();
+    f.start(1, 5000, 6000);
+    f.lap(6820);
+    f.pause(7000);
+    f.finish(8000, 9000);
+    assert f.history.size() == 1
+        && f.history.get(0).duration == 1000
+        && f.history.get(0).splits.get(0) == 820;
+    assert !f.active() && f.laps.isEmpty();
+    f.reset();
+    assert new Focus(f.encode()).history.size() == 1;
+    System.out.println(
+        "PASS stopwatch save preserves lap history, reset discards only the active session");
   }
 
   static void organization() throws Exception {

@@ -86,6 +86,9 @@ final class Book {
   static class Project {
     String id = id(), name, code = "";
     int color;
+    // Earlier builds cycled through six tints automatically. Keep that index for old clients.
+    boolean customColor;
+    String symbol = "";
     TreeMap<String, Task> entries = new TreeMap<>();
 
     // Positive stamps keep empty subcategories visible. Negative stamps propagate removals
@@ -138,6 +141,9 @@ final class Book {
       id = UUID.fromString(o.getString("id")).toString();
       name = o.getString("name");
       color = o.getInt("color");
+      customColor = o.optBoolean("customColor");
+      symbol = o.optString("symbol", "");
+      if (!symbol.matches("[a-z_]{0,24}")) symbol = "";
       if (color < 0 || color >= 6 || name.trim().isEmpty() || name.length() > 60)
         throw new JSONException("Invalid project");
       JSONArray groups = o.optJSONArray("categories");
@@ -168,6 +174,8 @@ final class Book {
           .put("id", id)
           .put("name", name)
           .put("color", color)
+          .put("customColor", customColor ? Boolean.TRUE : null)
+          .put("symbol", symbol.isEmpty() ? null : symbol)
           .put("entries", a)
           .put("categories", groups.length() == 0 ? null : groups);
     }
@@ -261,6 +269,8 @@ final class Book {
       Project copy =
           new Project(
               old.name.substring(0, Math.min(49, old.name.length())) + " (copy)", old.color);
+      copy.customColor = old.customColor;
+      copy.symbol = old.symbol;
       for (String name : old.categories()) copy.mark(name, true);
       for (Task entry : old.entries.values())
         if (!entry.gone) {

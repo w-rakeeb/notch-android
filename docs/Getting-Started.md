@@ -5,8 +5,8 @@
 ## Make your first list
 
 1. Type a task into Inbox and tap the arrow. Tap the icon on the left to switch between tasks, ideas and notes.
-2. Open Projects, create a folder and choose its color. Tap the folder to add entries directly to it.
-3. Tap a title to edit. Use the bell to pick a date and time. Enable notifications and Alarms & reminders. Run the [30-second check](Reminders.md) before relying on a new phone.
+2. Open Projects, create a folder and [choose an icon](Features.md#project-icons). The color is optional. Tap the folder to add entries directly to it.
+3. To schedule a draft, tap **+ → Remind me** before saving. For a saved entry, tap its title, then **Remind me**. Enable notifications and Alarms & reminders. Run the [30-second check](Reminders.md) before relying on a new phone.
 4. Tap the circle beside a task to complete it. Find it in Done if you need to reopen it.
 
 ## Organize and plan

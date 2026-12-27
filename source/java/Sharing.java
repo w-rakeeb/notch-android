@@ -23,7 +23,7 @@ final class Sharing {
 
   static Project collection(
       String name, Collection<Task> selected, boolean details, boolean reminders, long now) {
-    Project p = new Project(name, 2);
+    Project p = new Project(name, 0);
     for (Task original : selected) {
       if (original.gone) continue;
       Task t = original.copy();

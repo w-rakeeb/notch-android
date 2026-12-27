@@ -1,4 +1,6 @@
-<set xmlns:android="http://schemas.android.com/apk/res/android" android:interpolator="@android:interpolator/fast_out_slow_in" android:duration="420">
-<alpha android:fromAlpha="0.65" android:toAlpha="1"/>
-<scale android:fromXScale="0.965" android:toXScale="1" android:fromYScale="0.965" android:toYScale="1" android:pivotX="50%" android:pivotY="50%"/>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@interpolator/notch_ease"
+    android:duration="@integer/notch_indicator">
+    <alpha android:fromAlpha="0" android:toAlpha="1" />
+    <translate android:fromYDelta="8dp" android:toYDelta="0" />
 </set>

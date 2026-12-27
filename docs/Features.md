@@ -15,19 +15,25 @@ Open a project and tap **New subcategory**. For example, add Design and Printing
 
 To move an entry, edit it and choose **Subcategory**. The tag button opens **Manage subcategories**. Renaming a subcategory updates its entries. Removing it keeps the entries in the project under **Unassigned**. Each entry can have one subcategory. Subcategories belong to their own project and are included in backups and shared projects. Update both devices before editing shared categories.
 
+## Project icons
+
+Open the project menu and choose **Edit project**. For Inbox and shared projects, choose **Project appearance**. Select one of 15 symbols, then tap **Save**. All projects use the Projects tab tint by default. Choose a color to make a folder stand out. Select **Default** to go back.
+
+Earlier versions assigned colors automatically. After updating, existing projects use the default tint until you choose a color. [See the icon picker](Screenshots.md#project-icons-and-saved-laps).
+
 ## Icon colors
 
 Choose **Settings → Icon colors**. Prism uses two-tone symbols in Solid. Choose Original for the previous colors. You can change the theme, accent, launcher icon and icon pack separately.
 
 ## Focus
 
-Hold a task and choose **Focus on this**, or open Focus without a task. The starting cycle is 25 minutes of work and a five-minute break, with a 15-minute break after four rounds. Tap the dial while idle to change the timing. Pause to keep progress or reset to discard it. Completing a timer leaves the task open.
+Hold a task and choose **Focus on this**, or use the task picker below the timer between sessions. You can also focus without a task. The starting cycle is 25 minutes of work and a five-minute break, with a 15-minute break after four rounds. Tap the dial while idle to change the timing. Pause to keep progress or reset to discard it. Completing a timer leaves the task open.
 
-Use the stopwatch for work without a deadline. Tap **Lap** for a split and **Finish** to save. The clock icon opens daily totals, seven-day totals and session history. Breaks are excluded.
+Use the stopwatch for work without a deadline. Tap **Lap** for a split. Tap **Pause**, then **Resume** to continue, **Save** to review the time and laps, or **Reset** to discard the run after confirmation. The clock icon opens daily totals, seven-day totals and session history. Breaks are excluded.
 
 ## Dates
 
-Choose **Dates → +** and pick a birthday, anniversary, event or subscription. Use **Year unknown** to omit age. February 29 repeats on February 28 in non-leap years. An event can be a one-off, or repeat weekly, every two weeks, monthly, quarterly, every six months or yearly.
+Choose **Dates → +** and pick a birthday, anniversary, event or subscription. Open a birthday to see the current age in years, months and days and the age at the next birthday. Use **Year unknown** to omit age. February 29 repeats on February 28 in non-leap years. An event can be a one-off, or repeat weekly, every two weeks, monthly, quarterly, every six months or yearly.
 
 Pick multiple alerts on the day or 1, 3, 7, 14, 28 and 30 days before. They share one local time. Check the next alert in the detail view. Use **Turn off** for a countdown without alerts. [Reminder settings](Reminders.md) apply to all your dates.
 

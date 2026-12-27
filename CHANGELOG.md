@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.1](https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.1)
+
+- **Project icons.** Choose from 15 symbols. Keep the default Projects tint or pick one of six colors.
+- **Quick entry.** Tap the arrow to save a draft right away. For a reminder, tap **+ → Remind me** while the draft is still in the bar.
+- **Focus.** Choose a task below the timer. Pomo keeps Pause and Reset together. On the stopwatch, tap **Pause → Save** to review your laps or **Reset** to discard the run after confirmation.
+- **Birthdays.** Add a birth year to see the current age in years, months and days alongside the next birthday. You can still skip the year.
+- **Motion.** Pages, sheets and selections now share a timing curve and respect Android’s disabled animation setting.
+
+**Upgrading from an earlier version?** Existing projects start with the default tint because earlier versions didn’t record which colors you picked yourself. You can set a color for each project in its menu.
+
 ## [1.5.0](https://github.com/w-rakeeb/notch-android/releases/tag/v1.5.0)
 
 - **Prism** is the default icon pack. Switch to Everyday, Vivid, Lagoon, Autumn, Ink or Original in **Settings → Icon colors**. Your accent and launcher icon remain independent.

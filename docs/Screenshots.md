@@ -1,8 +1,8 @@
 # Inside Notch
 
-These are full-resolution captures of the Solid interface on Android with sample projects. Tap a screen to open the original PNG at full resolution.
+These are full-resolution captures of the Solid interface in Notch 1.5.1 on Android with sample projects. Tap a screen to open the original PNG at full resolution.
 
-[Home](#home) · [Subcategories](#subcategories-and-icons) · [Subscriptions](#subscriptions) · [Focus](#focus) · [Planning](#planning) · [Back to Notch](../README.md)
+[Home](#home) · [Project icons and laps](#project-icons-and-saved-laps) · [Birthdays](#birthdays) · [Subcategories](#subcategories-and-icons) · [Subscriptions](#subscriptions) · [Focus](#focus) · [Planning](#planning) · [Back to Notch](../README.md)
 
 ## Home
 
@@ -10,6 +10,14 @@ The same projects in Graphite, shown in dark and light mode.
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/home.png"><img src="../showcase/screens/home.png" width="47%" alt="Dark home with projects expanded"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/light.png"><img src="../showcase/screens/light.png" width="47%" alt="Light home with projects expanded"></a>
+</p>
+
+## Project icons and saved laps
+
+Give Studio a laptop icon. After a stopwatch session, tap **Pause → Save** to check the time for each lap and the total elapsed time.
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/custom.png"><img src="../showcase/screens/custom.png" width="47%" alt="Studio with the laptop selected from 15 project icons and the default tint"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/saved.png"><img src="../showcase/screens/saved.png" width="47%" alt="Saved session with two laps for Sketch the cover"></a>
 </p>
 
 ## Projects and settings
@@ -30,7 +38,7 @@ Filter Studio by Design or Printing. In Settings, choose one of seven icon packs
 
 ## Focus
 
-Start a 25-minute focus session or use the stopwatch to record laps.
+Pick a task below the timer. Start a 25-minute focus session or use the stopwatch to record laps.
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/focus.png"><img src="../showcase/screens/focus.png" width="47%" alt="Pomo on a task called Sketch the cover"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/watch.png"><img src="../showcase/screens/watch.png" width="47%" alt="Paused stopwatch with a time of 12 minutes and 28 seconds"></a>
@@ -42,6 +50,14 @@ Check upcoming reminders for the week or browse birthdays and events by month.
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/upcoming.png"><img src="../showcase/screens/upcoming.png" width="47%" alt="Upcoming tasks and dates for the week"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/dates.png"><img src="../showcase/screens/dates.png" width="47%" alt="Date countdowns grouped by month"></a>
+</p>
+
+## Birthdays
+
+See how old someone is today and when their next birthday falls. If you only know the day and month, you can still set reminders.
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/birthday.png"><img src="../showcase/screens/birthday.png" width="47%" alt="Maya turns 27 tomorrow, with her current age in years, months and days"></a>&nbsp;&nbsp;<a href="https://raw.githubusercontent.com/w-rakeeb/notch-android/main/showcase/screens/alerts.png"><img src="../showcase/screens/alerts.png" width="47%" alt="Birthday reminder time and four selected alerts"></a>
 </p>
 
 ## Subscriptions

@@ -212,11 +212,11 @@ public class MainActivity extends Activity {
   }
 
   int folderColor(Project p) {
-    return p == book.inbox() ? inks.inbox : tones.project(false, p.color);
+    return p.customColor ? tones.project(false, p.color) : inks.tabIcon(1, false);
   }
 
   int folderIcon(Project p) {
-    return p == book.inbox() ? R.drawable.i_inbox : R.drawable.i_folder;
+    return ProjectStyle.icon(p, p == book.inbox());
   }
 
   int symbolColor(int id) {
@@ -418,7 +418,7 @@ public class MainActivity extends Activity {
     w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     w.setDimAmount(.54f);
     dlg.setCanceledOnTouchOutside(true);
-    w.setWindowAnimations(R.style.NotchSheet);
+    w.setWindowAnimations(PageMotion.enabled() ? R.style.NotchSheet : 0);
     return l;
   }
 
@@ -611,7 +611,11 @@ public class MainActivity extends Activity {
               android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
     root = new FrameLayout(this);
     setContentView(root);
-    motion = new PageMotion(root);
+    frame = box(false);
+    root.addView(frame, new FrameLayout.LayoutParams(W, W));
+    FrameLayout stage = new FrameLayout(this);
+    frame.addView(stage, new LinearLayout.LayoutParams(W, 0, 1));
+    motion = new PageMotion(stage);
     if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
     // The first insets pass can precede measurement, especially in split screen.
     root.addOnLayoutChangeListener(
@@ -726,6 +730,7 @@ public class MainActivity extends Activity {
 
   protected void onPause() {
     super.onPause();
+    recent.clear();
     focusUI.stop();
     main.removeCallbacks(midnight);
     visible = false;
@@ -765,6 +770,7 @@ public class MainActivity extends Activity {
   void navigate(int next, String id) {
     if (next == 3 && scroll != null) settingsOriginY = scroll.getScrollY();
     boolean returning = tab == 3 && next == previousTab;
+    if (!draft.isEmpty() || visibleRows != 50) recent.remove(tab);
     drafts.put(project, draft);
     close();
     tab = next;
@@ -775,7 +781,7 @@ public class MainActivity extends Activity {
     dayFilter = -1;
     filter = 0;
     query = "";
-    render(true);
+    render(true, true);
     if (returning && settingsOriginY > 0) {
       ScrollView restored = scroll;
       int y = settingsOriginY;
@@ -828,64 +834,94 @@ public class MainActivity extends Activity {
     else editor(selected(), null);
   }
 
-  void solidNav(LinearLayout all) {
-    LinearLayout bar = box(true);
-    int width = getResources().getConfiguration().screenWidthDp;
-    int edgeInset = d(width < 350 ? 7 : 12);
-    bar.setPadding(edgeInset, d(5), edgeInset, d(8));
-    all.addView(bar);
-    nav = box(true);
-    nav.setBackground(shape(surface, solid ? 14 : 28));
-    pad(nav, 3, 3);
-    bar.addView(nav, wt());
-    int[] targets = {0, 1, 5, 2, 6};
-    int[] ids = {
-      R.drawable.i_inbox,
-      R.drawable.i_layers_3,
-      R.drawable.i_timer,
-      R.drawable.i_bell,
-      R.drawable.i_calendar_days
-    };
-    String[] names = {"Home", "Projects", "Focus", width < 350 ? "Next" : "Upcoming", "Dates"};
-    for (int i = 0; i < targets.length; i++) {
-      int k = targets[i];
-      boolean active = k == tab;
-      int tint = inks.tab(k);
-      LinearLayout v = box(false);
-      v.setGravity(Gravity.CENTER);
-      String destination = k == 2 ? "Upcoming" : names[i];
-      v.setContentDescription(destination);
-      v.setTooltipText(destination);
-      v.setSelected(active);
-      ImageView glyph = new ImageView(this);
-      glyph.setImageDrawable(icon(ids[i], inks.tabIcon(k, active), 19));
-      v.addView(glyph, lp(d(19), d(19)));
-      gap(v, 2);
-      TextView caption = txt(names[i], 11, active ? tint : sub, true);
-      caption.setGravity(Gravity.CENTER);
-      fit(caption, 9, 11);
-      v.addView(caption, lp(W, d(17)));
-      touch(
-          v,
-          active ? mix(surface, tint, dark ? .14f : .075f) : 0,
-          solid ? 11 : 24,
-          () -> {
-            if (k != tab || folder()) go(k);
-            else scroll.smoothScrollTo(0, 0);
-          });
-      nav.addView(v, new LinearLayout.LayoutParams(0, d(48), 1));
+  private final int[] destinations = {0, 1, 5, 2, 6};
+  private final int[] tabIcons = {
+    R.drawable.i_inbox,
+    R.drawable.i_layers_3,
+    R.drawable.i_timer,
+    R.drawable.i_bell,
+    R.drawable.i_calendar_days
+  };
+  private LinearLayout frame, bar;
+  private IconColors barColors;
+  private ImageView plus;
+
+  // Keep the navigation controls attached between pages. Only the selected tab and action change.
+  void solidNav() {
+    if (tab == 3 || tab == 4) {
+      if (bar != null) bar.setVisibility(View.GONE);
+      return;
     }
-    gap(bar, width < 350 ? 5 : 8);
-    ImageView plus = new ImageView(this);
-    plus.setImageDrawable(icon(tab == 5 ? R.drawable.i_clock_3 : R.drawable.i_plus, on, 25));
-    plus.setScaleType(ImageView.ScaleType.CENTER);
-    plus.setContentDescription(
+    int tint = mix(surface, inks.tab(tab), dark ? .14f : .075f);
+    if (bar == null || barColors != inks) {
+      if (bar != null) frame.removeView(bar);
+      barColors = inks;
+      bar = box(true);
+      int width = getResources().getConfiguration().screenWidthDp;
+      int inset = d(width < 350 ? 7 : 12);
+      bar.setPadding(inset, d(5), inset, d(8));
+      frame.addView(bar);
+      nav = motion.navigation(tint, solid ? 11 : 24);
+      nav.setBackground(shape(surface, solid ? 14 : 28));
+      pad(nav, 3, 3);
+      bar.addView(nav, wt());
+      String[] names = {"Home", "Projects", "Focus", width < 350 ? "Next" : "Upcoming", "Dates"};
+      for (int i = 0; i < destinations.length; i++) {
+        int k = destinations[i];
+        LinearLayout item = box(false);
+        item.setGravity(Gravity.CENTER);
+        String label = k == 2 ? "Upcoming" : names[i];
+        item.setContentDescription(label);
+        item.setTooltipText(label);
+        item.addView(new ImageView(this), lp(d(19), d(19)));
+        gap(item, 2);
+        TextView caption = txt(names[i], 11, sub, true);
+        caption.setGravity(Gravity.CENTER);
+        fit(caption, 9, 11);
+        item.addView(caption, lp(W, d(17)));
+        touch(
+            item,
+            0,
+            solid ? 11 : 24,
+            () -> {
+              if (k != tab || folder()) go(k);
+              else scroll.smoothScrollTo(0, 0);
+            });
+        nav.addView(item, new LinearLayout.LayoutParams(0, d(48), 1));
+      }
+      gap(bar, width < 350 ? 5 : 8);
+      plus = new ImageView(this);
+      plus.setScaleType(ImageView.ScaleType.CENTER);
+      touch(plus, accent, solid ? 14 : 26, this::addHere);
+      bar.addView(plus, lp(d(54), d(54)));
+    }
+    boolean returning = bar.getVisibility() != View.VISIBLE;
+    bar.setVisibility(View.VISIBLE);
+    for (int i = 0; i < destinations.length; i++) {
+      int k = destinations[i];
+      LinearLayout item = (LinearLayout) nav.getChildAt(i);
+      boolean selected = k == tab;
+      ImageView glyph = (ImageView) item.getChildAt(0);
+      if (item.isSelected() == selected && glyph.getDrawable() != null) continue;
+      item.setSelected(selected);
+      glyph.setImageDrawable(icon(tabIcons[i], inks.tabIcon(k, selected), 19));
+      ((TextView) item.getChildAt(2)).setTextColor(selected ? inks.tab(k) : sub);
+    }
+    motion.destination(tint, returning);
+    String action =
         tab == 6
             ? "New date"
-            : tab == 5 ? "Focus history" : directory() ? "New project" : "New entry");
-    plus.setTooltipText(plus.getContentDescription());
-    touch(plus, accent, solid ? 14 : 26, this::addHere);
-    bar.addView(plus, lp(d(54), d(54)));
+            : tab == 5 ? "Focus history" : directory() ? "New project" : "New entry";
+    if (!action.contentEquals(
+        plus.getContentDescription() == null ? "" : plus.getContentDescription())) {
+      boolean changed =
+          plus.getDrawable() != null
+              && ("Focus history".contentEquals(plus.getContentDescription()) != (tab == 5));
+      plus.setImageDrawable(icon(tab == 5 ? R.drawable.i_clock_3 : R.drawable.i_plus, on, 25));
+      plus.setContentDescription(action);
+      plus.setTooltipText(action);
+      if (changed && !returning) motion.pick(plus);
+    }
   }
 
   void summaryBar(int n) {
@@ -937,7 +973,7 @@ public class MainActivity extends Activity {
     HorizontalScrollView rail = new HorizontalScrollView(this);
     rail.setHorizontalScrollBarEnabled(false);
     rail.setFillViewport(true);
-    LinearLayout strip = box(true);
+    LinearLayout strip = motion.filters(accent);
     rail.addView(strip);
     page.addView(rail);
     String[] names = {"All", "Tasks", "Ideas", "Notes", "Pinned", "Done"};
@@ -954,28 +990,18 @@ public class MainActivity extends Activity {
       name.setMinHeight(d(42));
       item.addView(name, lp(W, H));
       View indicator = new View(this);
-      indicator.setBackground(shape(active ? accent : 0, 2));
+      indicator.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
       item.addView(indicator, lp(W, d(3)));
       touch(
           item,
           0,
           6,
           () -> {
+            if (k == filter) return;
             filter = k;
             visibleRows = 50;
-            if (k > 0 && k < 4) {
-              kind = kinds[k - 1];
-              render(false);
-              reveal(list);
-              return;
-            }
-            for (int j = 0; j < strip.getChildCount(); j++) {
-              LinearLayout cell = (LinearLayout) strip.getChildAt(j);
-              cell.setSelected(j == filter);
-              ((TextView) cell.getChildAt(0)).setTextColor(j == filter ? accent : sub);
-              cell.getChildAt(1).setBackground(shape(j == filter ? accent : 0, 2));
-            }
-            drawList();
+            if (k > 0 && k < 4) kind = kinds[k - 1];
+            render(false);
             reveal(list);
           });
       strip.addView(item, new LinearLayout.LayoutParams(H, H, 1));
@@ -1014,18 +1040,71 @@ public class MainActivity extends Activity {
   }
 
   void reveal(View view) {
-    view.setAlpha(.54f);
-    view.setTranslationY(d(8));
-    view.animate()
-        .alpha(1)
-        .translationY(0)
-        .setDuration(300)
-        .setInterpolator(new android.view.animation.PathInterpolator(.22f, .72f, .24f, 1))
-        .start();
+    motion.reveal(view);
+  }
+
+  // During a run of tab taps, reuse the already bound lists. No bitmaps or disk cache.
+  // Rebuild on edits, on resume, at a minute boundary or if the notebook has changed.
+  private final Map<Integer, RecentPage> recent = new HashMap<>();
+
+  private final class RecentPage {
+    final LinearLayout body,
+        content = page,
+        entries = (tab == 0 || tab == 2) ? list : null,
+        dates = tab == 6 ? datesUI.results : null;
+    final ScrollView scroller = scroll;
+    final int count = dateCount;
+    final String revision = pref.getString("book", ""), type = kind;
+    final long minute = System.currentTimeMillis() / 60000L;
+
+    RecentPage(LinearLayout body) {
+      this.body = body;
+    }
+
+    boolean current() {
+      return minute == System.currentTimeMillis() / 60000L
+          && type.equals(kind)
+          && revision.equals(pref.getString("book", ""));
+    }
+
+    void restore() {
+      scroll = scroller;
+      scroll.scrollTo(0, 0);
+      page = content;
+      list = entries;
+      dateCount = count;
+      if (tab == 6) datesUI.results = dates;
+      solidNav();
+      motion.replace(body, true, bg);
+    }
+  }
+
+  private boolean reusable() {
+    if (!project.isEmpty()
+        || !draft.isEmpty()
+        || filter != 0
+        || dayFilter >= 0
+        || visibleRows != 50
+        || book.projects.size() > 30
+        || book.dates.size() > 90) return false;
+    if (tab == 6) return !datesUI.search && datesUI.group.isEmpty() && datesUI.filter == 0;
+    return tab == 0 || tab == 1 || tab == 2;
   }
 
   void render(boolean animate) {
+    render(animate, false);
+  }
+
+  private void render(boolean animate, boolean navigation) {
     focusUI.stop();
+    if (!navigation) recent.clear();
+    else if (reusable()) {
+      RecentPage ready = recent.get(tab);
+      if (ready != null && ready.current()) {
+        ready.restore();
+        return;
+      }
+    }
     if (!project.isEmpty() && book.find(project) == null) {
       tab = 1;
       project = "";
@@ -1053,6 +1132,7 @@ public class MainActivity extends Activity {
     LinearLayout all = box(false);
     LinearLayout top = box(true);
     top.setPadding(d(solid ? 14 : 17), d(solid ? 3 : 8), d(7), d(solid ? 3 : 6));
+    top.setMinimumHeight(d(solid ? 54 : 62));
     all.addView(top, lp(W, H));
     if (tab == 3 || tab == 4 || !project.isEmpty())
       top.addView(tool(R.drawable.i_chevron_left, "Back", ink, this::back));
@@ -1078,7 +1158,7 @@ public class MainActivity extends Activity {
       if (!folder() && (tab != 1 || getResources().getConfiguration().screenWidthDp >= 385))
         top.addView(tool(R.drawable.i_settings, "Settings", ink, () -> go(3)));
     }
-    if (tab == 5)
+    if (tab == 5 && !focusUI.f.watch())
       top.addView(tool(R.drawable.i_settings_2, "Pomo settings", ink, focusUI::settings));
     if (tab == 6) {
       top.addView(tool(R.drawable.i_list_filter, "Filter by group", ink, datesUI::groups));
@@ -1104,12 +1184,13 @@ public class MainActivity extends Activity {
     else if (tab == 3) settings();
     else if (directory()) projects();
     else entries();
-    if (tab != 3 && tab != 4) solidNav(all);
+    solidNav();
     if (old > 0) {
       ScrollView target = scroll;
       target.post(() -> target.scrollTo(0, old));
     }
-    motion.replace(all, page, tab, folder(), animate, bg);
+    motion.replace(all, animate, bg);
+    if (reusable()) recent.put(tab, new RecentPage(all));
   }
 
   String date(long time) {
@@ -1262,29 +1343,37 @@ public class MainActivity extends Activity {
       LinearLayout days = box(true);
       calendar.addView(days);
       gap(calendar, 10);
+      LocalDate start = LocalDate.now();
+      ZoneId zone = ZoneId.systemDefault();
+      int[] counts = new int[7];
+      for (Project section : book.projects)
+        for (Task entry : section.entries.values()) {
+          if (entry.gone || entry.done || entry.due == 0) continue;
+          long offset =
+              Instant.ofEpochMilli(entry.due).atZone(zone).toLocalDate().toEpochDay()
+                  - start.toEpochDay();
+          if (offset >= 0 && offset < 7) counts[(int) offset]++;
+        }
+      for (Milestone event : book.dates.values()) {
+        if (event.paused) continue;
+        long offset = event.days(start);
+        if (offset >= 0 && offset < 7) counts[(int) offset]++;
+      }
+      DateTimeFormatter weekLabel = DateTimeFormatter.ofPattern(roomyText() ? "EEEEE" : "EEE");
+      DateTimeFormatter dateLabel = DateTimeFormatter.ofPattern("EEEE, MMMM d");
       for (int i = 0; i < 7; i++) {
         int k = i;
-        LocalDate date = LocalDate.now().plusDays(i);
+        LocalDate date = start.plusDays(i);
         boolean today = i == 0, chosen = i == dayFilter;
         LinearLayout col = box(false);
         col.setGravity(Gravity.CENTER);
         pad(col, 0, 9);
-        int count = 0;
-        for (Project p : book.projects)
-          for (Task t : p.entries.values())
-            if (!t.done && !t.gone && t.due > 0 && onDay(t, date)) count++;
-        for (Milestone event : book.dates.values())
-          if (!event.paused && event.next(LocalDate.now()).equals(date)) count++;
+        int count = counts[i];
         col.setContentDescription(
-            date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d"))
+            date.format(dateLabel)
                 + (count > 0 ? ", " + count + (count == 1 ? " item" : " items") : ""));
         col.setSelected(chosen);
-        TextView week =
-            txt(
-                date.format(DateTimeFormatter.ofPattern(roomyText() ? "EEEEE" : "EEE")),
-                11,
-                chosen ? on : sub,
-                false);
+        TextView week = txt(date.format(weekLabel), 11, chosen ? on : sub, false);
         week.setGravity(Gravity.CENTER);
         fit(week, 9, 11);
         col.addView(week, lp(W, d(18)));
@@ -1305,6 +1394,7 @@ public class MainActivity extends Activity {
             () -> {
               dayFilter = k == dayFilter ? -1 : k;
               render(false);
+              reveal(list);
             });
         days.addView(col, wt());
       }
@@ -1333,6 +1423,7 @@ public class MainActivity extends Activity {
                     i -> {
                       kind = kinds[i];
                       render(false);
+                      reveal(list);
                     }));
     q.addView(type);
     EditText e =
@@ -1346,7 +1437,12 @@ public class MainActivity extends Activity {
     e.setBackground(null);
     pad(e, 2, 12);
     q.addView(e, wt());
-    watch(e, s -> draft = s);
+    watch(
+        e,
+        s -> {
+          draft = s;
+          recent.remove(tab);
+        });
     Runnable capture =
         () -> {
           if (val(e).isEmpty()) {
@@ -1366,12 +1462,6 @@ public class MainActivity extends Activity {
           commit();
           render(false);
         };
-    q.addView(
-        tool(
-            R.drawable.i_bell,
-            "Add reminder and details",
-            inks.reminder,
-            () -> editor(selected(), null)));
     TextView send = tool(R.drawable.i_arrow_right, "Save", solid ? on : accent, capture);
     touch(send, solid ? accent : mix(surface, accent, .13f), solid ? 10 : 15, capture);
     q.addView(send);
@@ -1605,6 +1695,7 @@ public class MainActivity extends Activity {
             if (!by.get(p).isEmpty()) ed.putBoolean("fold." + p.id, fold);
           ed.apply();
           drawList();
+          reveal(list);
         });
     if (!items.isEmpty()) titleRow.addView(all);
     gap(list, 5);
@@ -1695,12 +1786,7 @@ public class MainActivity extends Activity {
                 break;
               }
             all.setText(opened[0] ? "Collapse all" : "Expand all");
-            android.transition.TransitionManager.beginDelayedTransition(
-                list,
-                new android.transition.ChangeBounds()
-                    .setDuration(310)
-                    .setInterpolator(
-                        new android.view.animation.PathInterpolator(.22f, .72f, .24f, 1)));
+            motion.fold(list);
             if (hide) children.removeAllViews();
             else {
               fill.run();
@@ -1874,8 +1960,10 @@ public class MainActivity extends Activity {
                       marks[i],
                       t.type.equals(kinds[i]),
                       () -> {
+                        if (t.type.equals(kinds[k])) return;
                         t.type = kinds[k];
                         run();
+                        motion.pick(types.getChildAt(k * 2));
                       });
               b.setCompoundDrawables(null, null, null, null);
               pad(b, 4, 10);
@@ -1937,8 +2025,7 @@ public class MainActivity extends Activity {
                                       say("Use a unique project name");
                                       return;
                                     }
-                                    Project added =
-                                        new Project(val(input), book.projects.size() % 6);
+                                    Project added = new Project(val(input), 0);
                                     book.projects.add(added);
                                     Alarm.save();
                                     target[0] = added;
@@ -2101,7 +2188,7 @@ public class MainActivity extends Activity {
     Window w = popup.getWindow();
     w.setBackgroundDrawable(new ColorDrawable(0));
     w.setDimAmount(.55f);
-    w.setWindowAnimations(R.style.NotchPicker);
+    w.setWindowAnimations(PageMotion.enabled() ? R.style.NotchPicker : 0);
     popup.show();
     w.setLayout(Math.min(d(438), getResources().getDisplayMetrics().widthPixels - d(38)), H);
   }
@@ -2205,70 +2292,21 @@ public class MainActivity extends Activity {
   }
 
   void projectEditor(Project p) {
-    LinearLayout l = panel(p == null ? "New project" : "Rename project");
-    EditText name = field("Project name", p == null ? "" : p.name, 60, false);
-    l.addView(name);
-    int[] color = {p == null ? book.projects.size() % 6 : p.color};
-    heading(l, "Project color");
-    LinearLayout strip = box(true);
-    l.addView(strip);
-    Runnable paint =
-        new Runnable() {
-          public void run() {
-            strip.removeAllViews();
-            for (int i = 0; i < tones.folders.length; i++) {
-              int k = i;
-              FrameLayout slot = new FrameLayout(MainActivity.this);
-              strip.addView(slot, new LinearLayout.LayoutParams(0, d(48), 1));
-              ImageView dot = new ImageView(MainActivity.this);
-              dot.setBackground(shape(tones.folders[i], 18));
-              dot.setScaleType(ImageView.ScaleType.CENTER);
-              if (color[0] == i)
-                dot.setImageDrawable(icon(R.drawable.i_check, dark ? 0xff121217 : Color.WHITE, 18));
-              slot.addView(dot, new FrameLayout.LayoutParams(d(31), d(31), Gravity.CENTER));
-              slot.setContentDescription(accents[i]);
-              slot.setSelected(i == color[0]);
-              touch(
-                  slot,
-                  0,
-                  20,
-                  () -> {
-                    color[0] = k;
-                    run();
-                  });
-            }
-          }
-        };
-    paint.run();
-    gap(l, 16);
-    l.addView(
-        button(
-            p == null ? "Create project" : "Save",
-            R.drawable.i_check,
-            true,
-            () -> {
-              if (!validName(val(name), p)) {
-                name.setError("Choose a unique name");
-                return;
-              }
-              Project dest = p == null ? new Project(val(name), color[0]) : p;
-              if (p == null) book.projects.add(dest);
-              dest.name = val(name);
-              dest.color = color[0];
-              Alarm.save();
-              open(dest);
-            }));
-    show();
-    focus(name);
+    new ProjectStyle(this, p).edit();
   }
 
   void options(Project p) {
     LinearLayout l = panel("Project options");
     note(l, p.name + "  ·  " + summary(p));
     row(l, R.drawable.i_tag, "Subcategories", null, () -> categories.manage(p));
+    boolean rename = p != book.inbox() && p.code.isEmpty();
+    row(
+        l,
+        rename ? R.drawable.i_pencil : R.drawable.i_palette,
+        rename ? "Edit project" : "Project appearance",
+        rename ? "Name, icon and color" : "Icon and color",
+        () -> projectEditor(p));
     if (p.code.isEmpty()) {
-      if (p != book.inbox())
-        row(l, R.drawable.i_pencil, "Rename & color", null, () -> projectEditor(p));
       row(
           l,
           R.drawable.i_users,
@@ -3190,17 +3228,17 @@ public class MainActivity extends Activity {
             + " add details and a reminder.");
     note(
         l,
-        "Use the grid icon on Home to change views. In Projects, tap the link icon to join or the"
-            + " share icon to choose entries or whole projects.");
+        "Use the grid on Home to change views. In Projects, tap the three dots to choose an icon"
+            + " and color. The link icon lets you join a shared list.");
     note(
         l,
-        "Focus runs a Pomo or stopwatch with an optional task. Tap the dial for durations and the"
-            + " clock button for history. Start or skip breaks when ready.");
+        "Choose a task below the timer. Tap the Pomo dial to set durations. Pause the stopwatch to"
+            + " save a session with laps or reset to discard it. Tap the clock for history.");
     note(
         l,
-        "Use + in Dates for birthdays, anniversaries and events. Select multiple reminders and one"
-            + " local time. Upcoming includes the next seven days. February 29 repeats on February"
-            + " 28 in other years.");
+        "Use + in Dates for birthdays, anniversaries, events and subscriptions. Select multiple"
+            + " reminders and one local time. Upcoming includes the next seven days. February 29"
+            + " repeats on February 28 in other years.");
     note(
         l,
         "Project codes allow editing from any network. Shared entries sync on open, after edits and"
@@ -3219,7 +3257,7 @@ public class MainActivity extends Activity {
         R.drawable.i_github,
         "Android source",
         "GPL-3.0-only · No warranty",
-        () -> web(Sync.repo + "/tree/v" + Sync.VERSION));
+        () -> web(Sync.repo + "/tree/main"));
     row(
         l,
         R.drawable.i_file_text,

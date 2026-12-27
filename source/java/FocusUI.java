@@ -17,6 +17,7 @@ final class FocusUI {
   final Focus f;
   Ring ring;
   TextView clock;
+  LinearLayout taskCard;
 
   FocusUI(MainActivity a) {
     this.a = a;
@@ -50,6 +51,7 @@ final class FocusUI {
     a.main.removeCallbacks(pulse);
     clock = null;
     ring = null;
+    taskCard = null;
   }
 
   int color() {
@@ -102,7 +104,7 @@ final class FocusUI {
       } else f.label = linked.title;
     }
     LinearLayout page = a.page;
-    LinearLayout tabs = a.box(true);
+    LinearLayout tabs = a.motion.timer(a.accent, a.solid ? 12 : 20, a.on, a.sub);
     tabs.setBackground(a.shape(a.surface, 16));
     a.pad(tabs, 4, 4);
     page.addView(tabs);
@@ -116,7 +118,10 @@ final class FocusUI {
               () -> {
                 if (watch == f.watch()) return;
                 if (f.active()) {
-                  a.say("Finish or reset this session first");
+                  a.say(
+                      f.watch()
+                          ? "Pause and save or reset the stopwatch first"
+                          : "Finish or reset this session first");
                   return;
                 }
                 if (f.rest()) {
@@ -125,22 +130,14 @@ final class FocusUI {
                 }
                 f.stage = watch ? Focus.WATCH : Focus.WORK;
                 save();
-                a.reveal(a.page);
+                a.motion.pick(ring);
               });
+      tab.setBackground(null);
       a.fit(tab, 11, 13);
       a.pad(tab, 5, 4);
       tabs.addView(tab, new LinearLayout.LayoutParams(0, a.d(a.roomyText() ? 48 : 40), 1));
     }
     a.gap(page, 14);
-    TextView link = a.txt(f.label.isEmpty() ? "Choose a task" : f.label, 15, a.ink, true);
-    a.limit(link, 1);
-    a.glyph(link, R.drawable.i_list_checks, a.inks.inbox, 18);
-    a.pad(link, 10, 11);
-    link.setMinHeight(a.d(44));
-    a.touch(link, 0, 12, this::tasks);
-    LinearLayout.LayoutParams taskDim = a.lp(-2, -2);
-    taskDim.gravity = Gravity.CENTER_HORIZONTAL;
-    page.addView(link, taskDim);
     FrameLayout dial = new FrameLayout(a);
     ring = new Ring();
     dial.addView(ring, new FrameLayout.LayoutParams(-1, -1));
@@ -186,54 +183,24 @@ final class FocusUI {
     a.gap(page, 15);
     LinearLayout actions = a.box(true);
     page.addView(actions);
-    if (f.active()) {
-      actions.addView(
-          a.button(
-              "Reset",
-              0,
-              false,
-              () ->
-                  a.confirm(
-                      "Reset timer?",
-                      "Discard this session and its laps?",
-                      "Reset",
-                      () -> command("reset"))),
-          a.wt());
-      a.gap(actions, 7);
+    String start =
+        f.running() ? "Pause" : f.active() ? "Resume" : f.rest() ? "Start break" : "Start";
+    control(actions, start, true, () -> command(f.running() ? "pause" : "resume"));
+    if (f.watch() && f.running()) {
+      control(
+          actions,
+          "Lap",
+          false,
+          () -> {
+            if (f.laps.size() >= 100) a.say("100 laps recorded");
+            else command("lap");
+          });
+    } else if (f.active()) {
+      if (f.watch()) control(actions, "Save", false, this::saveStopwatch);
+      control(actions, "Reset", false, this::confirmReset);
     } else if (f.rest()) {
-      actions.addView(a.button("Skip break", 0, false, () -> command("skip")), a.wt());
-      a.gap(actions, 7);
+      control(actions, "Skip break", false, () -> command("skip"));
     }
-    actions.addView(
-        a.button(
-            f.running() ? "Pause" : f.active() ? "Resume" : f.rest() ? "Start break" : "Start",
-            0,
-            true,
-            () -> command(f.running() ? "pause" : "resume")),
-        a.wt());
-    if (f.watch() && f.active()) {
-      a.gap(actions, 7);
-      actions.addView(a.button("Finish", 0, false, () -> command("save")), a.wt());
-      if (f.running()) {
-        a.gap(page, 8);
-        page.addView(
-            a.button(
-                "Lap",
-                R.drawable.i_timer,
-                false,
-                () -> {
-                  if (f.laps.size() >= 100) a.say("100 laps recorded");
-                  else command("lap");
-                }));
-      }
-    }
-    for (int i = 0; i < actions.getChildCount(); i++)
-      if (actions.getChildAt(i) instanceof TextView) {
-        TextView btn = (TextView) actions.getChildAt(i);
-        btn.getLayoutParams().height = a.d(49);
-        a.pad(btn, 5, 8);
-        a.fit(btn, 10, 16);
-      }
     a.gap(page, 14);
     long total = 0;
     int count = 0;
@@ -246,6 +213,8 @@ final class FocusUI {
         count++;
       }
     LinearLayout summary = a.card(page);
+    taskCard = summary;
+    taskRow(summary);
     a.row(
         summary,
         R.drawable.i_calendar_check_2,
@@ -262,6 +231,98 @@ final class FocusUI {
       laps(page, f.laps);
     }
     pulse.run();
+  }
+
+  void control(LinearLayout actions, String title, boolean primary, Runnable run) {
+    if (actions.getChildCount() != 0) a.gap(actions, 8);
+    TextView button = a.button(title, 0, primary, run);
+    a.pad(button, 5, 6);
+    a.fit(button, 11, 16);
+    actions.addView(button, new LinearLayout.LayoutParams(0, a.d(a.roomyText() ? 54 : 50), 1));
+  }
+
+  void taskRow(LinearLayout parent) {
+    boolean hasTask = !f.label.isEmpty();
+    LinearLayout row = a.box(true);
+    row.setMinimumHeight(a.d(56));
+    a.pad(row, 2, 11);
+    parent.addView(row);
+    ImageView icon = new ImageView(a);
+    icon.setImageDrawable(a.icon(R.drawable.i_list_checks, hasTask ? a.inks.action : a.sub, 22));
+    row.addView(icon, a.lp(a.d(22), a.d(22)));
+    a.gap(row, 13);
+    LinearLayout text = a.box(false);
+    row.addView(text, a.wt());
+    if (hasTask) {
+      TextView origin = a.txt("Focus task", 12, a.sub, true);
+      for (Project owner : a.book.projects) {
+        Task t = owner.entries.get(f.task);
+        if (t != null && !t.gone) {
+          origin.setText(owner.name + (t.category.isEmpty() ? "" : "  /  " + t.category));
+          break;
+        }
+      }
+      a.limit(origin, 1);
+      text.addView(origin);
+      a.gap(text, 3);
+    }
+    TextView title =
+        a.txt(
+            hasTask ? f.label : f.active() ? "No linked task" : "Choose a task",
+            16,
+            hasTask || !f.active() ? a.ink : a.sub,
+            true);
+    a.limit(title, 2);
+    text.addView(title);
+    a.gap(row, 8);
+    ImageView end = new ImageView(a);
+    end.setImageDrawable(
+        a.icon(f.active() ? R.drawable.i_lock_keyhole : R.drawable.i_chevron_right, a.sub, 17));
+    row.addView(end, a.lp(a.d(18), a.d(18)));
+    if (!f.active()) a.touch(row, 0, 12, this::tasks);
+    else end.setContentDescription("Task locked during this session");
+  }
+
+  void confirmReset() {
+    a.confirm(
+        f.watch() ? "Reset stopwatch?" : "Reset timer?",
+        f.watch()
+            ? "Discard the elapsed time and all laps without saving?"
+            : "Discard this session and return to the full duration?",
+        "Reset",
+        () -> command("reset"));
+  }
+
+  void saveStopwatch() {
+    if (!f.watch() || !f.active() || f.running()) return;
+    command("save");
+    if (f.history.isEmpty()) return;
+    Focus.Log log = f.history.get(0);
+    LinearLayout l = a.panel("Session saved");
+    TextView stamp = a.title(TimeText.split(log.duration), 32);
+    a.glyph(stamp, R.drawable.i_circle_check, a.inks.done, 24);
+    l.addView(stamp);
+    if (!log.title.isEmpty()) {
+      TextView title = a.txt(log.title, 16, a.ink, true);
+      a.limit(title, 2);
+      a.gap(l, 6);
+      l.addView(title);
+    }
+    a.note(
+        l,
+        "Focus history"
+            + (log.splits.isEmpty()
+                ? ""
+                : "  ·  " + log.splits.size() + (log.splits.size() == 1 ? " lap" : " laps")));
+    LinearLayout actions = a.box(true);
+    l.addView(actions);
+    control(actions, "Done", true, a::close);
+    control(actions, "View history", false, this::history);
+    if (!log.splits.isEmpty()) {
+      a.heading(l, "Lap time  /  elapsed");
+      laps(l, log.splits);
+    }
+    a.show();
   }
 
   void command(String cmd) {
@@ -319,7 +380,10 @@ final class FocusUI {
     f.label = t == null ? "" : t.title;
     PlannerAlarm.update(a);
     if (a.tab != 5) a.go(5);
-    else a.render(false);
+    else {
+      a.render(false);
+      a.motion.pick(taskCard);
+    }
   }
 
   void settings() {
@@ -408,7 +472,7 @@ final class FocusUI {
 
   void history() {
     LinearLayout l = a.panel("Focus history");
-    if (f.history.isEmpty()) a.note(l, "Finish a Pomo or stopwatch session to see it here.");
+    if (f.history.isEmpty()) a.note(l, "Finish a Pomo or save a stopwatch session to see it here.");
     else a.note(l, "Latest 500 sessions on this phone. Breaks are excluded.");
     long week = 0;
     LocalDate start = LocalDate.now().minusDays(6);
@@ -432,7 +496,11 @@ final class FocusUI {
                   l,
                   log.watch ? R.drawable.i_timer : R.drawable.i_clock_3,
                   name,
-                  a.date(log.end) + "  ·  " + TimeText.duration(log.duration),
+                  a.date(log.end)
+                      + "  ·  "
+                      + (log.watch
+                          ? TimeText.split(log.duration)
+                          : TimeText.duration(log.duration)),
                   () -> {
                     LinearLayout detail = a.panel(log.watch ? "Stopwatch" : "Pomo");
                     a.note(detail, name + "\n" + a.date(log.end));

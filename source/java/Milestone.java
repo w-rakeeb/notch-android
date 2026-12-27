@@ -160,6 +160,21 @@ final class Milestone {
     return ChronoUnit.DAYS.between(today, next(today));
   }
 
+  // Match the birthday observance used by next(), including February 29 in common years.
+  // Anchor months to the birth date so a short February does not shift later months.
+  Period ageOn(LocalDate today) {
+    if (kind != 0 || unknown || today.isBefore(date)) return null;
+    int years = today.getYear() - date.getYear();
+    if (date.plusYears(years).isAfter(today)) years--;
+    LocalDate anniversary = date.plusYears(years);
+    int months =
+        (int) ChronoUnit.MONTHS.between(YearMonth.from(anniversary), YearMonth.from(today));
+    months = Math.min(11, months);
+    if (date.plusMonths(years * 12L + months).isAfter(today)) months--;
+    int days = (int) ChronoUnit.DAYS.between(date.plusMonths(years * 12L + months), today);
+    return Period.of(years, months, days);
+  }
+
   int years(LocalDate on) {
     return unknown ? -1 : on.getYear() - date.getYear();
   }

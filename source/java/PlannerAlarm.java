@@ -127,7 +127,10 @@ final class PlannerAlarm {
                           action(c, f.running() ? "pause" : "resume"))
                       .build());
       if (f.watch())
-        n.addAction(new Notification.Action.Builder(null, "Finish", action(c, "save")).build());
+        n.addAction(
+            new Notification.Action.Builder(
+                    null, f.running() ? "Lap" : "Save", action(c, f.running() ? "lap" : "save"))
+                .build());
       if (f.running())
         n.setWhen(f.watch() ? now - value : now + value)
             .setShowWhen(true)
